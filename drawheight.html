@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平面圖形畫高互動教學｜三角形・平行四邊形・梯形</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow-x: hidden;
+    }
+
+    .grid-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    .ruler-glass {
+      filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.18));
+      transition: filter 0.15s ease;
+    }
+
+    .ruler-snapped {
+      filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.72)) drop-shadow(0 10px 20px rgba(15, 23, 42, 0.2));
+    }
+
+    .handle-btn {
+      cursor: grab;
+    }
+
+    .handle-btn circle {
+      transition: fill 0.12s ease, stroke-width 0.12s ease;
+    }
+
+    .handle-btn:hover circle {
+      stroke-width: 3.5;
+    }
+
+    .handle-btn:active {
+      cursor: grabbing;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .snap-guide-glow {
+      animation: pulseGlow 1.1s infinite ease-in-out;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="grid-bg text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部教學標題與圖形類別選擇列 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow">
+          📐
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+            平面圖形「畫高」互動實驗室
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            拿取直角三角尺或直尺，貼齊紅色「底」邊並通過對應頂點，畫出垂直的高
+          </p>
+        </div>
+      </div>
+
+      <!-- 圖形大類切換 -->
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="圖形類別">
+        <button data-category="triangle" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+          🔺 三角形
+        </button>
+        <button data-category="parallelogram" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white">
+          ▱ 平行四邊形
+        </button>
+        <button data-category="trapezoid" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white">
+          ⏢ 梯形
+        </button>
+      </div>
+    </div>
+
+    <!-- 子題型選擇列 -->
+    <div id="variant-bar" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+  </header>
+
+  <!-- 主畫布與浮動工具區 -->
+  <main class="relative flex-1 w-full flex flex-col">
+
+    <!-- 頂部浮動工具控制卡 -->
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 z-10 pointer-events-none">
+      <div class="pointer-events-auto bg-white/95 backdrop-blur border border-slate-200 rounded-2xl shadow-md p-2.5 flex flex-wrap items-center justify-between gap-2">
+
+        <!-- 尺規顯示與操作模式切換 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="toggle-setsquare" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition flex items-center gap-1.5">
+            <span>📐</span>
+            <span>直角三角尺</span>
+            <span id="badge-ss" class="text-[11px] px-1.5 py-0.5 rounded-full bg-sky-600 text-white">顯示</span>
+          </button>
+
+          <button id="toggle-ruler" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5">
+            <span>📏</span>
+            <span>直尺</span>
+            <span id="badge-ruler" class="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-400 text-white">隱藏</span>
+          </button>
+
+          <button id="toggle-extline" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5">
+            <span>┄</span>
+            <span>底邊延長線</span>
+            <span id="badge-extline" class="text-[11px] px-1.5 py-0.5 rounded-full bg-amber-500 text-white">顯示</span>
+          </button>
+
+          <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+
+          <button id="mode-move" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1">
+            <span>✋</span>
+            <span>移動 / 旋轉</span>
+          </button>
+
+          <button id="mode-draw" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
+            <span>✏️</span>
+            <span>畫筆畫高</span>
+          </button>
+        </div>
+
+        <!-- 選取目標切換 + 角度微調與數據輸入 + 大小縮放 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="微調目標">
+            <button id="target-setsquare" class="target-btn px-2 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+              📐 三角尺
+            </button>
+            <button id="target-ruler" class="target-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              📏 直尺
+            </button>
+            <button id="target-shape" class="target-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              🔷 圖形
+            </button>
+          </div>
+
+          <!-- 旋轉度數調整（按鈕 + 直接輸入數字） -->
+          <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
+            <button id="btn-rot-ccw" title="逆時針旋轉 5°" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold flex items-center justify-center">
+              ↺
+            </button>
+            <div class="flex items-center gap-0.5 text-xs font-bold text-slate-700">
+              <input
+                id="input-angle"
+                type="number"
+                step="1"
+                value="0"
+                aria-label="旋轉度數"
+                class="w-12 px-1 py-0.5 text-center rounded bg-white border border-slate-300 text-xs font-extrabold text-indigo-700 focus:outline-none focus:border-indigo-500"
+              />
+              <span>°</span>
+            </div>
+            <button id="btn-rot-cw" title="順時針旋轉 5°" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold flex items-center justify-center">
+              ↻
+            </button>
+            <button id="btn-rot-reset" title="角度歸零 (0°)" class="px-1.5 h-6 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center justify-center">
+              0°
+            </button>
+          </div>
+
+          <!-- 尺規大小縮放調整（按鈕 + 直接輸入百分比） -->
+          <div id="scale-control-group" class="flex items-center gap-1 bg-purple-50 px-2 py-1 rounded-xl border border-purple-200">
+            <span class="text-[11px] font-bold text-purple-800 hidden md:inline">大小</span>
+            <button id="btn-scale-down" title="縮小尺規" class="w-6 h-6 rounded-lg bg-white hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-700 flex items-center justify-center">
+              −
+            </button>
+            <div class="flex items-center gap-0.5 text-xs font-bold text-purple-900">
+              <input
+                id="input-scale"
+                type="number"
+                min="60"
+                max="180"
+                step="5"
+                value="100"
+                aria-label="尺規大小百分比"
+                class="w-12 px-1 py-0.5 text-center rounded bg-white border border-purple-300 text-xs font-extrabold text-purple-800 focus:outline-none focus:border-purple-500"
+              />
+              <span>%</span>
+            </div>
+            <button id="btn-scale-up" title="放大尺規" class="w-6 h-6 rounded-lg bg-white hover:bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-700 flex items-center justify-center">
+              +
+            </button>
+            <button id="btn-scale-reset" title="還原 100% 大小" class="px-1.5 h-6 rounded-lg bg-white hover:bg-purple-100 border border-purple-200 text-[11px] font-bold text-purple-700 flex items-center justify-center">
+              100%
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 互動畫布與右側教學提示卡 -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+      <!-- SVG 互動工作區 -->
+      <div class="lg:col-span-9 relative bg-white/80 backdrop-blur-xs border-2 border-slate-200 rounded-3xl shadow-inner overflow-hidden min-h-[460px] sm:min-h-[540px]">
+
+        <!-- 左上角題目提示標籤 -->
+        <div id="prompt-banner" class="absolute top-3 left-3 z-10 max-w-md bg-white/95 backdrop-blur border border-indigo-200 shadow-sm rounded-2xl px-3.5 py-2">
+          <div class="flex items-center gap-2">
+            <span id="prompt-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+              銳角三角形
+            </span>
+            <span id="prompt-title" class="text-xs sm:text-sm font-extrabold text-slate-800">
+              請畫出以紅色「底」為底的高
+            </span>
+          </div>
+          <p id="prompt-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+            將直角三角尺的一條直角邊貼緊紅色「底」邊，另一條直角邊對齊頂點 C，沿著垂直邊畫出虛線高。
+          </p>
+        </div>
+
+        <!-- 磁吸提示膠囊 -->
+        <div id="snap-indicator" class="hidden absolute top-3 right-3 z-10 bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+          <span>🧲</span>
+          <span>已貼齊底邊！可沿邊滑動對齊頂點</span>
+        </div>
+
+        <!-- 主 SVG 畫布 -->
+        <svg id="canvas" viewBox="0 0 900 560" class="w-full h-full block touch-none" aria-label="幾何畫高互動畫布">
+          <defs>
+            <!-- 直角三角尺半透明壓克力漸層 -->
+            <linearGradient id="setsquareGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.42" />
+            </linearGradient>
+            <!-- 直尺半透明壓克力漸層 -->
+            <linearGradient id="rulerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.68" />
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0.48" />
+            </linearGradient>
+            <!-- 圖形填色漸層 -->
+            <linearGradient id="shapeFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.55" />
+            </linearGradient>
+          </defs>
+
+          <!-- 圖層 1：底邊延長線與磁吸輔助線 -->
+          <g id="layer-guides"></g>
+
+          <!-- 圖層 2：幾何圖形本體、頂點與「底」標示 -->
+          <g id="layer-shape"></g>
+
+          <!-- 圖層 3：使用者繪製的高、垂直記號與解答高 -->
+          <g id="layer-altitude"></g>
+
+          <!-- 圖層 4：直角三角尺（含拖曳、旋轉、縮放手把） -->
+          <g id="layer-setsquare"></g>
+
+          <!-- 圖層 5：直尺（含拖曳、旋轉、縮放手把） -->
+          <g id="layer-ruler"></g>
+        </svg>
+
+        <!-- 底部操作toast提示 -->
+        <div id="toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-2xl bg-slate-900/90 text-white text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap"></div>
+      </div>
+
+      <!-- 右側教學步驟與動作面板 -->
+      <aside class="lg:col-span-3 bg-white/95 backdrop-blur border border-slate-200 rounded-3xl shadow-sm p-4 flex flex-col justify-between gap-4">
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>🎯</span>
+              <span>畫高步驟與要領</span>
+            </h2>
+            <span id="status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              待完成
+            </span>
+          </div>
+
+          <ol class="space-y-2 text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <li class="flex gap-2">
+              <span class="font-extrabold text-indigo-600">1.</span>
+              <span>找出紅色標示的<strong class="text-rose-600">「底」</strong>（必要時可開啟底邊延長線，或拖曳旋轉圖形）。</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="font-extrabold text-indigo-600">2.</span>
+              <span>拖曳、旋轉或縮放尺規，讓尺邊對齊底邊與對應頂點／對邊。</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="font-extrabold text-indigo-600">3.</span>
+              <span>切換「<strong>畫筆畫高</strong>」沿著垂線拖曳，或直接按下方「<strong>沿尺規畫高</strong>」。</span>
+            </li>
+          </ol>
+
+          <!-- 圖例說明 -->
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+            <div class="flex items-center gap-1.5 bg-rose-50 text-rose-700 px-2.5 py-1.5 rounded-xl border border-rose-200">
+              <span class="w-3 h-1 bg-rose-600 rounded-full inline-block"></span>
+              <span>指定的「底」</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+              <span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block"></span>
+              <span>垂直的「高」</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 動作按鈕群 -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <button id="btn-auto-draw" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-1.5">
+            <span>✨</span>
+            <span>沿尺規畫高</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-demo-setsquare" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition flex flex-col items-center justify-center gap-0.5">
+              <span>📐 三角尺演示</span>
+              <span class="text-[10px] font-normal opacity-90">單獨示範畫高</span>
+            </button>
+            <button id="btn-demo-ruler" class="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow transition flex flex-col items-center justify-center gap-0.5">
+              <span>📏 直尺演示</span>
+              <span class="text-[10px] font-normal opacity-90">單獨示範畫高</span>
+            </button>
+          </div>
+
+          <button id="btn-reset" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-1.5">
+            <span>🔄</span>
+            <span>清除重設本題</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 題庫定義：三角形、平行四邊形、梯形（共 11 種）
+    // ==========================================
+    const SHAPE_BANK = {
+      triangle: [
+        {
+          id: 'tri-acute',
+          badge: '銳角三角形',
+          label: '一般銳角三角形',
+          title: '畫出以底邊 AB 為底的高',
+          desc: '垂足落在底邊 AB 線段內部，將三角尺直角邊靠緊 AB 並滑動到頂點 C。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 250, y: 410, name: 'A' },
+            { x: 570, y: 410, name: 'B' },
+            { x: 430, y: 175, name: 'C' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 2
+        },
+        {
+          id: 'tri-right-leg',
+          badge: '直角三角形',
+          label: '直角邊為底',
+          title: '以直角邊 AB 為底，找出對應的高',
+          desc: '直角三角形中，互相垂直的兩股就是彼此的高！頂點 C 到 AB 的高恰為線段 AC。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 280, y: 410, name: 'A' },
+            { x: 560, y: 410, name: 'B' },
+            { x: 280, y: 180, name: 'C' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 2
+        },
+        {
+          id: 'tri-right-hyp',
+          badge: '直角三角形',
+          label: '斜邊為底',
+          title: '以斜邊 AB 為底，畫出頂點 C 的高',
+          desc: '斜邊不是水平線！先旋轉三角尺或旋轉圖形，讓直角邊貼緊斜邊 AB 再對齊頂點 C。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 240, y: 390, name: 'A' },
+            { x: 580, y: 230, name: 'B' },
+            { x: 310, y: 210, name: 'C' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 2
+        },
+        {
+          id: 'tri-obtuse',
+          badge: '鈍角三角形',
+          label: '高在三角形外部',
+          title: '畫出鈍角三角形的高（需延長底邊）',
+          desc: '從頂點 C 向底邊 AB 作垂線時，垂足會落在 AB 的延長線上，記得開啟「底邊延長線」。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 380, y: 410, name: 'A' },
+            { x: 580, y: 410, name: 'B' },
+            { x: 235, y: 195, name: 'C' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 2
+        }
+      ],
+      parallelogram: [
+        {
+          id: 'para-standard',
+          badge: '平行四邊形',
+          label: '一般平行四邊形',
+          title: '畫出以底邊 AB 為底的高',
+          desc: '平行四邊形兩組對邊互相平行，高是兩平行底邊之間的垂直距離。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 240, y: 410, name: 'A' },
+            { x: 540, y: 410, name: 'B' },
+            { x: 620, y: 215, name: 'C' },
+            { x: 320, y: 215, name: 'D' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 3
+        },
+        {
+          id: 'para-outside',
+          badge: '平行四邊形',
+          label: '高在底邊延長線上',
+          title: '傾斜較大的平行四邊形（高在外部）',
+          desc: '當上底頂點 D 偏離底邊 AB 上方時，垂直高線會落在底邊 AB 的延長線上。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 390, y: 410, name: 'A' },
+            { x: 590, y: 410, name: 'B' },
+            { x: 435, y: 210, name: 'C' },
+            { x: 235, y: 210, name: 'D' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 3
+        },
+        {
+          id: 'para-side-base',
+          badge: '平行四邊形',
+          label: '以傾斜側邊為底',
+          title: '以傾斜邊 BC 為「底」，畫出對應的高',
+          desc: '「底」與「高」是相對的概念！先將三角尺旋轉到與紅色邊 BC 垂直，再對齊對邊頂點。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 250, y: 405, name: 'A' },
+            { x: 510, y: 405, name: 'B' },
+            { x: 600, y: 215, name: 'C' },
+            { x: 340, y: 215, name: 'D' }
+          ],
+          baseIndex: 1,
+          targetVertexIndex: 0
+        }
+      ],
+      trapezoid: [
+        {
+          id: 'trap-standard',
+          badge: '梯形',
+          label: '一般梯形',
+          title: '畫出梯形上下底之間的垂直高',
+          desc: '梯形只有一組平行對邊（上底與下底），高是兩平行底邊之間的垂直線段。',
+          baseLabel: '下底',
+          heightLabel: '高',
+          points: [
+            { x: 230, y: 410, name: 'A' },
+            { x: 610, y: 410, name: 'B' },
+            { x: 520, y: 215, name: 'C' },
+            { x: 325, y: 215, name: 'D' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 3
+        },
+        {
+          id: 'trap-right',
+          badge: '直角梯形',
+          label: '直角梯形',
+          title: '找出直角梯形的高',
+          desc: '直角梯形中有一個腰與上下底互相垂直，這條垂直腰的長度就是梯形的高。',
+          baseLabel: '下底',
+          heightLabel: '高',
+          points: [
+            { x: 270, y: 410, name: 'A' },
+            { x: 580, y: 410, name: 'B' },
+            { x: 495, y: 210, name: 'C' },
+            { x: 270, y: 210, name: 'D' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 3
+        },
+        {
+          id: 'trap-isosceles',
+          badge: '等腰梯形',
+          label: '等腰梯形',
+          title: '畫出等腰梯形的高',
+          desc: '等腰梯形兩腰等長，從上底頂點向底邊作垂線，可將梯形分成中間矩形與兩側全等直角三角形。',
+          baseLabel: '下底',
+          heightLabel: '高',
+          points: [
+            { x: 235, y: 410, name: 'A' },
+            { x: 605, y: 410, name: 'B' },
+            { x: 515, y: 215, name: 'C' },
+            { x: 325, y: 215, name: 'D' }
+          ],
+          baseIndex: 0,
+          targetVertexIndex: 2
+        },
+        {
+          id: 'trap-short-base',
+          badge: '梯形（短邊為底）',
+          label: '一般梯形（以短邊為底）',
+          title: '以上底（較短的平行邊）為「底」，畫出對應的高',
+          desc: '當較短的上底 CD 作為「底」時，向下底頂點 A 或 B 作垂線會落在短底邊的延長線上，記得開啟「底邊延長線」。',
+          baseLabel: '底',
+          heightLabel: '高',
+          points: [
+            { x: 230, y: 410, name: 'A' },
+            { x: 610, y: 410, name: 'B' },
+            { x: 515, y: 215, name: 'C' },
+            { x: 325, y: 215, name: 'D' }
+          ],
+          baseIndex: 2,
+          targetVertexIndex: 0
+        }
+      ]
+    };
+
+    // ==========================================
+    // 2. 應用程式狀態
+    // ==========================================
+    const state = {
+      category: 'triangle',
+      variantIndex: 0,
+      shapeAngle: 0, // 底部圖形旋轉角度（度）
+      mode: 'move', // 'move' | 'draw'
+      activeToolTarget: 'setsquare', // 'setsquare' | 'ruler' | 'shape'
+      showSetSquare: true,
+      showRuler: false,
+      showExtLine: true,
+      isAnimating: false,
+      completedAltitude: null, // { F: {x, y}, V: {x, y} }
+      userDrawing: null, // { x1, y1, x2, y2 }
+      setSquare: {
+        x: 615,
+        y: 235, // 頂端角點座標（垂直邊從此點向下延伸 baseHeight * scale）
+        angle: 0, // 0 度時，垂直邊垂直向下，水平底邊向右
+        baseWidth: 165,
+        baseHeight: 165,
+        scale: 1,
+        snapped: false
+      },
+      ruler: {
+        x: 560,
+        y: 120,
+        angle: 0,
+        baseWidth: 280,
+        baseHeight: 46,
+        scale: 1,
+        snapped: false
+      }
+    };
+
+    let dragContext = null;
+    let toastTimer = null;
+
+    // ==========================================
+    // 3. 幾何計算輔助函式
+    // ==========================================
+    function getBaseTemplateShape() {
+      return SHAPE_BANK[state.category][state.variantIndex];
+    }
+
+    // 計算底部圖形幾何中心
+    function getShapeCenter(points) {
+      const sum = points.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y }), { x: 0, y: 0 });
+      return { x: sum.x / points.length, y: sum.y / points.length };
+    }
+
+    // 繞中心點旋轉座標點
+    function rotatePointAround(pt, center, angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const dx = pt.x - center.x;
+      const dy = pt.y - center.y;
+      return {
+        x: center.x + dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: center.y + dx * Math.sin(rad) + dy * Math.cos(rad)
+      };
+    }
+
+    // 取得套用 shapeAngle 旋轉後的圖形資料
+    function getCurrentShape() {
+      const tpl = getBaseTemplateShape();
+      const center = getShapeCenter(tpl.points);
+      const rotatedPts = tpl.points.map((p) => ({
+        ...rotatePointAround(p, center, state.shapeAngle),
+        name: p.name
+      }));
+
+      const n = rotatedPts.length;
+      const bIdx = tpl.baseIndex;
+      const A = rotatedPts[bIdx];
+      const B = rotatedPts[(bIdx + 1) % n];
+
+      // 取得所有可用來畫高的目標頂點（三角形為對角頂點，平行四邊形與梯形為與底邊相對的兩個頂點）
+      let targetVertices = [rotatedPts[tpl.targetVertexIndex]];
+      if (state.category === 'parallelogram' || state.category === 'trapezoid') {
+        const oppositeIndices = [
+          (bIdx + 2) % n,
+          (bIdx + 3) % n
+        ];
+        targetVertices = oppositeIndices.map((idx) => rotatedPts[idx]);
+      }
+
+      // 預設主示範頂點（優先採用題庫指定頂點，若在相對頂點清單內則排首位）
+      const primaryVertex =
+        targetVertices.find((p) => p.name === rotatedPts[tpl.targetVertexIndex]?.name) || targetVertices[0];
+
+      return {
+        ...tpl,
+        center,
+        points: rotatedPts,
+        base: [A, B],
+        targetVertex: primaryVertex,
+        targetVertices
+      };
+    }
+
+    // 點 P 到直線 AB 的垂足
+    function getFootOfPerpendicular(P, A, B) {
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const lenSq = dx * dx + dy * dy || 1;
+      const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq;
+      return {
+        x: A.x + t * dx,
+        y: A.y + t * dy
+      };
+    }
+
+    // 點 P 到直線 AB 距離
+    function distToLine(P, A, B) {
+      const F = getFootOfPerpendicular(P, A, B);
+      return Math.hypot(P.x - F.x, P.y - F.y);
+    }
+
+    // 點 P 到線段 AB 距離
+    function distToSegment(P, A, B) {
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const lenSq = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq));
+      const projX = A.x + t * dx;
+      const projY = A.y + t * dy;
+      return Math.hypot(P.x - projX, P.y - projY);
+    }
+
+    // 將 client 座標轉為 SVG viewBox (900x560) 座標
+    function clientToSvgPoint(svg, clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const scaleX = 900 / (rect.width || 1);
+      const scaleY = 560 / (rect.height || 1);
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    // 取得三角尺在世界座標中的幾何中心（直角三角形重心：(w/3, 2h/3) 對應之世界座標）
+    function getSetSquareWorldCenter() {
+      const ss = state.setSquare;
+      const rad = (ss.angle * Math.PI) / 180;
+      const w = ss.baseWidth * ss.scale;
+      const h = ss.baseHeight * ss.scale;
+      const localCx = w / 3;
+      const localCy = (2 * h) / 3;
+      return {
+        x: ss.x + localCx * Math.cos(rad) - localCy * Math.sin(rad),
+        y: ss.y + localCx * Math.sin(rad) + localCy * Math.cos(rad)
+      };
+    }
+
+    // 以三角尺自身幾何中心為旋轉中心進行轉動
+    function rotateSetSquareAroundCenter(newAngleDeg) {
+      const ss = state.setSquare;
+      const center = getSetSquareWorldCenter();
+      const w = ss.baseWidth * ss.scale;
+      const h = ss.baseHeight * ss.scale;
+      const localCx = w / 3;
+      const localCy = (2 * h) / 3;
+      const rad = (newAngleDeg * Math.PI) / 180;
+
+      ss.angle = newAngleDeg;
+      ss.x = center.x - (localCx * Math.cos(rad) - localCy * Math.sin(rad));
+      ss.y = center.y - (localCx * Math.sin(rad) + localCy * Math.cos(rad));
+    }
+
+    // 取得直尺在世界座標中的幾何中心 (w/2, h/2)
+    function getRulerWorldCenter() {
+      const r = state.ruler;
+      const rad = (r.angle * Math.PI) / 180;
+      const localCx = (r.baseWidth * r.scale) / 2;
+      const localCy = (r.baseHeight * r.scale) / 2;
+      return {
+        x: r.x + localCx * Math.cos(rad) - localCy * Math.sin(rad),
+        y: r.y + localCx * Math.sin(rad) + localCy * Math.cos(rad)
+      };
+    }
+
+    // 以直尺自身幾何中心為旋轉中心進行轉動
+    function rotateRulerAroundCenter(newAngleDeg) {
+      const r = state.ruler;
+      const center = getRulerWorldCenter();
+      const localCx = (r.baseWidth * r.scale) / 2;
+      const localCy = (r.baseHeight * r.scale) / 2;
+      const rad = (newAngleDeg * Math.PI) / 180;
+
+      r.angle = newAngleDeg;
+      r.x = center.x - (localCx * Math.cos(rad) - localCy * Math.sin(rad));
+      r.y = center.y - (localCx * Math.sin(rad) + localCy * Math.cos(rad));
+    }
+
+    // ==========================================
+    // 4. 畫面渲染函式
+    // ==========================================
+    function renderAll() {
+      renderVariantBar();
+      renderPromptAndStatus();
+      renderShape();
+      renderAltitudeLayer();
+      renderSetSquare();
+      renderRuler();
+      updateToolsTransform();
+      syncControlInputs();
+    }
+
+    function renderVariantBar() {
+      const bar = document.getElementById('variant-bar');
+      const list = SHAPE_BANK[state.category];
+      bar.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const active = idx === state.variantIndex;
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+        }`;
+        btn.textContent = `${idx + 1}. ${item.label}`;
+        btn.addEventListener('click', () => {
+          if (state.isAnimating) return;
+          state.variantIndex = idx;
+          state.shapeAngle = 0;
+          state.completedAltitude = null;
+          state.userDrawing = null;
+          renderAll();
+          showToast(`已切換至：${item.label}`, 'info');
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderPromptAndStatus() {
+      const shape = getCurrentShape();
+      document.getElementById('prompt-badge').textContent = shape.badge;
+      document.getElementById('prompt-title').textContent = shape.title;
+      document.getElementById('prompt-desc').textContent = shape.desc;
+
+      const pill = document.getElementById('status-pill');
+      if (state.completedAltitude) {
+        pill.textContent = '已完成 ✓';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      } else {
+        pill.textContent = '待完成';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    function renderShape() {
+      const shape = getCurrentShape();
+      const gGuides = document.getElementById('layer-guides');
+      const gShape = document.getElementById('layer-shape');
+      gGuides.innerHTML = '';
+      gShape.innerHTML = '';
+
+      const [A, B] = shape.base;
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      // 底邊延長線
+      if (state.showExtLine) {
+        const extStart = { x: A.x - ux * 260, y: A.y - uy * 260 };
+        const extEnd = { x: B.x + ux * 260, y: B.y + uy * 260 };
+        const extLine = createSvgEl('line', {
+          x1: extStart.x,
+          y1: extStart.y,
+          x2: extEnd.x,
+          y2: extEnd.y,
+          stroke: '#f59e0b',
+          'stroke-width': '2',
+          'stroke-dasharray': '7,6',
+          opacity: '0.85'
+        });
+        gGuides.appendChild(extLine);
+      }
+
+      // 磁吸輔助提示線（當尺規貼齊底邊時顯示綠色發光線）
+      if (state.setSquare.snapped || state.ruler.snapped) {
+        const snapLine = createSvgEl('line', {
+          x1: A.x - ux * 220,
+          y1: A.y - uy * 220,
+          x2: B.x + ux * 220,
+          y2: B.y + uy * 220,
+          stroke: '#10b981',
+          'stroke-width': '4',
+          class: 'snap-guide-glow'
+        });
+        gGuides.appendChild(snapLine);
+      }
+
+      // 多邊形本體
+      const polyPointsStr = shape.points.map((p) => `${p.x},${p.y}`).join(' ');
+      const polygon = createSvgEl('polygon', {
+        points: polyPointsStr,
+        fill: 'url(#shapeFillGrad)',
+        stroke: '#4f46e5',
+        'stroke-width': '3',
+        'stroke-linejoin': 'round',
+        class: state.mode === 'move' ? 'cursor-grab' : 'cursor-crosshair'
+      });
+
+      // 支援在移動模式下拖曳圖形本體來旋轉圖形
+      polygon.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating || state.mode !== 'move') return;
+        e.stopPropagation();
+        selectActiveToolTarget('shape');
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startVecAngle = (Math.atan2(pt.y - shape.center.y, pt.x - shape.center.x) * 180) / Math.PI;
+        dragContext = {
+          type: 'rotate-shape',
+          center: shape.center,
+          startVecAngle,
+          startShapeAngle: state.shapeAngle
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+
+      gShape.appendChild(polygon);
+
+      // 紅色「底」邊高亮線段
+      const baseLine = createSvgEl('line', {
+        x1: A.x,
+        y1: A.y,
+        x2: B.x,
+        y2: B.y,
+        stroke: '#e11d48',
+        'stroke-width': '6',
+        'stroke-linecap': 'round'
+      });
+      gShape.appendChild(baseLine);
+
+      // 「底」字標籤
+      const midBase = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      let nx = -uy;
+      let ny = ux;
+      if ((shape.targetVertex.x - midBase.x) * nx + (shape.targetVertex.y - midBase.y) * ny > 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const labelPos = { x: midBase.x + nx * 24, y: midBase.y + ny * 24 };
+      const baseText = createSvgEl('text', {
+        x: labelPos.x,
+        y: labelPos.y,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: '#be123c',
+        'font-size': '16',
+        'font-weight': '800'
+      });
+      baseText.textContent = shape.baseLabel;
+      gShape.appendChild(baseText);
+
+      // 頂點圓點與英文字母標示
+      shape.points.forEach((p) => {
+        const isTarget = shape.targetVertices.some((tv) => Math.hypot(p.x - tv.x, p.y - tv.y) < 1);
+        const dot = createSvgEl('circle', {
+          cx: p.x,
+          cy: p.y,
+          r: isTarget ? '6.5' : '4.5',
+          fill: isTarget ? '#4f46e5' : '#1e293b',
+          stroke: '#ffffff',
+          'stroke-width': '2'
+        });
+        gShape.appendChild(dot);
+
+        const vx = p.x - shape.center.x;
+        const vy = p.y - shape.center.y;
+        const vLen = Math.hypot(vx, vy) || 1;
+        const nameText = createSvgEl('text', {
+          x: p.x + (vx / vLen) * 18,
+          y: p.y + (vy / vLen) * 18,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'middle',
+          fill: isTarget ? '#3730a3' : '#334155',
+          'font-size': '14',
+          'font-weight': '700'
+        });
+        nameText.textContent = p.name;
+        gShape.appendChild(nameText);
+      });
+
+      // 底部圖形中心旋轉手把（⟳）
+      const rotHandleGroup = createSvgEl('g', {
+        class: 'handle-btn',
+        transform: `translate(${shape.center.x}, ${shape.center.y})`
+      });
+      const rotCircle = createSvgEl('circle', {
+        cx: 0,
+        cy: 0,
+        r: '14',
+        fill: state.activeToolTarget === 'shape' ? '#7c3aed' : '#ffffff',
+        stroke: '#7c3aed',
+        'stroke-width': '2.5'
+      });
+      const rotIcon = createSvgEl('text', {
+        x: 0,
+        y: 1,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: state.activeToolTarget === 'shape' ? '#ffffff' : '#7c3aed',
+        'font-size': '14',
+        'font-weight': '800',
+        'pointer-events': 'none'
+      });
+      rotIcon.textContent = '⟳';
+      rotHandleGroup.appendChild(rotCircle);
+      rotHandleGroup.appendChild(rotIcon);
+
+      rotHandleGroup.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        e.stopPropagation();
+        selectActiveToolTarget('shape');
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startVecAngle = (Math.atan2(pt.y - shape.center.y, pt.x - shape.center.x) * 180) / Math.PI;
+        dragContext = {
+          type: 'rotate-shape',
+          center: shape.center,
+          startVecAngle,
+          startShapeAngle: state.shapeAngle
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+
+      gShape.appendChild(rotHandleGroup);
+    }
+
+    function renderAltitudeLayer() {
+      const gAlt = document.getElementById('layer-altitude');
+      gAlt.innerHTML = '';
+
+      // 正在拖曳繪製中的線段
+      if (state.userDrawing) {
+        const { x1, y1, x2, y2 } = state.userDrawing;
+        const previewLine = createSvgEl('line', {
+          x1,
+          y1,
+          x2,
+          y2,
+          stroke: '#059669',
+          'stroke-width': '3.5',
+          'stroke-dasharray': '8,6',
+          'stroke-linecap': 'round'
+        });
+        gAlt.appendChild(previewLine);
+      }
+
+      // 已完成的高
+      if (state.completedAltitude) {
+        const { F, V } = state.completedAltitude;
+        const shape = getCurrentShape();
+        const [A, B] = shape.base;
+
+        const altLine = createSvgEl('line', {
+          x1: F.x,
+          y1: F.y,
+          x2: V.x,
+          y2: V.y,
+          stroke: '#059669',
+          'stroke-width': '3.5',
+          'stroke-dasharray': '8,6',
+          'stroke-linecap': 'round'
+        });
+        gAlt.appendChild(altLine);
+
+        // 直角記號「┐」
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+
+        const vx = V.x - F.x;
+        const vy = V.y - F.y;
+        const vLen = Math.hypot(vx, vy) || 1;
+        const nvx = vx / vLen;
+        const nvy = vy / vLen;
+
+        const s = 12;
+        const p1 = { x: F.x + ux * s, y: F.y + uy * s };
+        const p2 = { x: F.x + ux * s + nvx * s, y: F.y + uy * s + nvy * s };
+        const p3 = { x: F.x + nvx * s, y: F.y + nvy * s };
+
+        const rightAnglePath = createSvgEl('polyline', {
+          points: `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`,
+          fill: 'none',
+          stroke: '#059669',
+          'stroke-width': '2.2'
+        });
+        gAlt.appendChild(rightAnglePath);
+
+        // 垂足圓點
+        const footDot = createSvgEl('circle', {
+          cx: F.x,
+          cy: F.y,
+          r: '5',
+          fill: '#059669',
+          stroke: '#ffffff',
+          'stroke-width': '2'
+        });
+        gAlt.appendChild(footDot);
+
+        // 「高」字標籤
+        const midAlt = { x: (F.x + V.x) / 2, y: (F.y + V.y) / 2 };
+        const hText = createSvgEl('text', {
+          x: midAlt.x + 16,
+          y: midAlt.y,
+          'text-anchor': 'start',
+          'dominant-baseline': 'middle',
+          fill: '#047857',
+          'font-size': '16',
+          'font-weight': '800'
+        });
+        hText.textContent = shape.heightLabel;
+        gAlt.appendChild(hText);
+      }
+    }
+
+    // 繪製直角三角尺（局部座標：直角在 (0, h)，垂直邊從 (0,0) 到 (0,h)，底邊從 (0,h) 到 (w,h)）
+    function renderSetSquare() {
+      const gSS = document.getElementById('layer-setsquare');
+      gSS.innerHTML = '';
+      if (!state.showSetSquare) return;
+
+      const w = state.setSquare.baseWidth;
+      const h = state.setSquare.baseHeight;
+
+      const group = createSvgEl('g', {
+        id: 'setsquare-group',
+        class: `ruler-glass ${state.setSquare.snapped ? 'ruler-snapped' : ''}`
+      });
+
+      const poly = createSvgEl('polygon', {
+        points: `0,0 0,${h} ${w},${h}`,
+        fill: 'url(#setsquareGrad)',
+        stroke: '#0284c7',
+        'stroke-width': '2.5',
+        'stroke-linejoin': 'round',
+        class: state.mode === 'move' ? 'cursor-grab' : 'cursor-crosshair'
+      });
+
+      poly.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating || state.mode !== 'move') return;
+        e.stopPropagation();
+        selectActiveToolTarget('setsquare');
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        dragContext = {
+          type: 'move-setsquare',
+          offsetX: pt.x - state.setSquare.x,
+          offsetY: pt.y - state.setSquare.y
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+
+      group.appendChild(poly);
+
+      // 直角內角方框標記
+      const raBox = createSvgEl('polyline', {
+        points: `0,${h - 16} 16,${h - 16} 16,${h}`,
+        fill: 'none',
+        stroke: '#0369a1',
+        'stroke-width': '1.8'
+      });
+      group.appendChild(raBox);
+
+      // 刻度線（垂直邊與水平邊）
+      for (let i = 15; i < h - 10; i += 15) {
+        const isMajor = i % 30 === 0;
+        group.appendChild(createSvgEl('line', {
+          x1: 0,
+          y1: i,
+          x2: isMajor ? 12 : 7,
+          y2: i,
+          stroke: '#0369a1',
+          'stroke-width': isMajor ? '1.6' : '1',
+          'pointer-events': 'none'
+        }));
+      }
+      for (let j = 15; j < w - 10; j += 15) {
+        const isMajor = j % 30 === 0;
+        group.appendChild(createSvgEl('line', {
+          x1: j,
+          y1: h,
+          x2: j,
+          y2: h - (isMajor ? 12 : 7),
+          stroke: '#0369a1',
+          'stroke-width': isMajor ? '1.6' : '1',
+          'pointer-events': 'none'
+        }));
+      }
+
+      // 頂端縮放手把 (0, 0) - 放大縮小
+      const scaleHandle = createSvgEl('g', {
+        class: 'handle-btn',
+        transform: `translate(0, 0)`
+      });
+      scaleHandle.appendChild(createSvgEl('circle', {
+        cx: 0,
+        cy: 0,
+        r: '12',
+        fill: '#7c3aed',
+        stroke: '#ffffff',
+        'stroke-width': '2'
+      }));
+      const scaleText = createSvgEl('text', {
+        x: 0,
+        y: 1,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: '#ffffff',
+        'font-size': '12',
+        'font-weight': '800',
+        'pointer-events': 'none'
+      });
+      scaleText.textContent = '⤢';
+      scaleHandle.appendChild(scaleText);
+
+      scaleHandle.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        e.stopPropagation();
+        selectActiveToolTarget('setsquare');
+        const center = getSetSquareWorldCenter();
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startDist = Math.max(25, Math.hypot(pt.x - center.x, pt.y - center.y));
+        dragContext = {
+          type: 'scale-setsquare',
+          center,
+          startDist,
+          startScale: state.setSquare.scale
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+      group.appendChild(scaleHandle);
+
+      // 右下角旋轉手把 (w, h) - 以三角尺自身中心為旋轉中心
+      const rotHandle = createSvgEl('g', {
+        class: 'handle-btn',
+        transform: `translate(${w}, ${h})`
+      });
+      rotHandle.appendChild(createSvgEl('circle', {
+        cx: 0,
+        cy: 0,
+        r: '12',
+        fill: '#0284c7',
+        stroke: '#ffffff',
+        'stroke-width': '2'
+      }));
+      const rotText = createSvgEl('text', {
+        x: 0,
+        y: 1,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: '#ffffff',
+        'font-size': '13',
+        'font-weight': '800',
+        'pointer-events': 'none'
+      });
+      rotText.textContent = '↻';
+      rotHandle.appendChild(rotText);
+
+      rotHandle.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        e.stopPropagation();
+        selectActiveToolTarget('setsquare');
+        const center = getSetSquareWorldCenter();
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startVecAngle = (Math.atan2(pt.y - center.y, pt.x - center.x) * 180) / Math.PI;
+        dragContext = {
+          type: 'rotate-setsquare',
+          center,
+          startVecAngle,
+          startAngle: state.setSquare.angle
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+      group.appendChild(rotHandle);
+
+      // 滑鼠滾輪縮放三角尺
+      group.addEventListener('wheel', (e) => {
+        if (state.isAnimating) return;
+        e.preventDefault();
+        selectActiveToolTarget('setsquare');
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        setToolScale('setsquare', state.setSquare.scale + delta);
+      }, { passive: false });
+
+      gSS.appendChild(group);
+    }
+
+    // 繪製直尺
+    function renderRuler() {
+      const gRuler = document.getElementById('layer-ruler');
+      gRuler.innerHTML = '';
+      if (!state.showRuler) return;
+
+      const w = state.ruler.baseWidth;
+      const h = state.ruler.baseHeight;
+
+      const group = createSvgEl('g', {
+        id: 'ruler-group',
+        class: `ruler-glass ${state.ruler.snapped ? 'ruler-snapped' : ''}`
+      });
+
+      const rect = createSvgEl('rect', {
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        rx: '6',
+        fill: 'url(#rulerGrad)',
+        stroke: '#ca8a04',
+        'stroke-width': '2.5',
+        class: state.mode === 'move' ? 'cursor-grab' : 'cursor-crosshair'
+      });
+
+      rect.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating || state.mode !== 'move') return;
+        e.stopPropagation();
+        selectActiveToolTarget('ruler');
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        dragContext = {
+          type: 'move-ruler',
+          offsetX: pt.x - state.ruler.x,
+          offsetY: pt.y - state.ruler.y
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+
+      group.appendChild(rect);
+
+      // 直尺刻度
+      for (let x = 16; x < w - 10; x += 14) {
+        const isMajor = (x - 16) % 28 === 0;
+        group.appendChild(createSvgEl('line', {
+          x1: x,
+          y1: 0,
+          x2: x,
+          y2: isMajor ? 14 : 8,
+          stroke: '#854d0e',
+          'stroke-width': isMajor ? '1.6' : '1',
+          'pointer-events': 'none'
+        }));
+      }
+
+      // 左側縮放手把 (0, h/2)
+      const scaleHandle = createSvgEl('g', {
+        class: 'handle-btn',
+        transform: `translate(0, ${h / 2})`
+      });
+      scaleHandle.appendChild(createSvgEl('circle', {
+        cx: 0,
+        cy: 0,
+        r: '11',
+        fill: '#7c3aed',
+        stroke: '#ffffff',
+        'stroke-width': '2'
+      }));
+      const scaleText = createSvgEl('text', {
+        x: 0,
+        y: 1,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: '#ffffff',
+        'font-size': '11',
+        'font-weight': '800',
+        'pointer-events': 'none'
+      });
+      scaleText.textContent = '↔';
+      scaleHandle.appendChild(scaleText);
+
+      scaleHandle.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        e.stopPropagation();
+        selectActiveToolTarget('ruler');
+        const center = getRulerWorldCenter();
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startDist = Math.max(25, Math.hypot(pt.x - center.x, pt.y - center.y));
+        dragContext = {
+          type: 'scale-ruler',
+          center,
+          startDist,
+          startScale: state.ruler.scale
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+      group.appendChild(scaleHandle);
+
+      // 右側旋轉手把 (w, h/2) - 以直尺自身中心為旋轉中心
+      const rotHandle = createSvgEl('g', {
+        class: 'handle-btn',
+        transform: `translate(${w}, ${h / 2})`
+      });
+      rotHandle.appendChild(createSvgEl('circle', {
+        cx: 0,
+        cy: 0,
+        r: '11',
+        fill: '#d97706',
+        stroke: '#ffffff',
+        'stroke-width': '2'
+      }));
+      const rotText = createSvgEl('text', {
+        x: 0,
+        y: 1,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: '#ffffff',
+        'font-size': '12',
+        'font-weight': '800',
+        'pointer-events': 'none'
+      });
+      rotText.textContent = '↻';
+      rotHandle.appendChild(rotText);
+
+      rotHandle.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        e.stopPropagation();
+        selectActiveToolTarget('ruler');
+        const center = getRulerWorldCenter();
+        const pt = clientToSvgPoint(document.getElementById('canvas'), e.clientX, e.clientY);
+        const startVecAngle = (Math.atan2(pt.y - center.y, pt.x - center.x) * 180) / Math.PI;
+        dragContext = {
+          type: 'rotate-ruler',
+          center,
+          startVecAngle,
+          startAngle: state.ruler.angle
+        };
+        document.getElementById('canvas').setPointerCapture(e.pointerId);
+      });
+      group.appendChild(rotHandle);
+
+      // 滑鼠滾輪縮放直尺
+      group.addEventListener('wheel', (e) => {
+        if (state.isAnimating) return;
+        e.preventDefault();
+        selectActiveToolTarget('ruler');
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        setToolScale('ruler', state.ruler.scale + delta);
+      }, { passive: false });
+
+      gRuler.appendChild(group);
+    }
+
+    function updateToolsTransform() {
+      const ssGroup = document.getElementById('setsquare-group');
+      if (ssGroup) {
+        ssGroup.setAttribute(
+          'transform',
+          `translate(${state.setSquare.x}, ${state.setSquare.y}) rotate(${state.setSquare.angle}) scale(${state.setSquare.scale})`
+        );
+        ssGroup.classList.toggle('ruler-snapped', !!state.setSquare.snapped);
+      }
+
+      const rulerGroup = document.getElementById('ruler-group');
+      if (rulerGroup) {
+        rulerGroup.setAttribute(
+          'transform',
+          `translate(${state.ruler.x}, ${state.ruler.y}) rotate(${state.ruler.angle}) scale(${state.ruler.scale})`
+        );
+        rulerGroup.classList.toggle('ruler-snapped', !!state.ruler.snapped);
+      }
+
+      const snapBadge = document.getElementById('snap-indicator');
+      if (state.setSquare.snapped || state.ruler.snapped) {
+        snapBadge.classList.remove('hidden');
+      } else {
+        snapBadge.classList.add('hidden');
+      }
+
+      syncControlInputs();
+    }
+
+    // 同步頂部角度與大小輸入框
+    function syncControlInputs() {
+      const angleInput = document.getElementById('input-angle');
+      const scaleInput = document.getElementById('input-scale');
+      const scaleGroup = document.getElementById('scale-control-group');
+
+      if (state.activeToolTarget === 'setsquare') {
+        angleInput.value = Math.round(state.setSquare.angle);
+        scaleInput.value = Math.round(state.setSquare.scale * 100);
+        scaleGroup.classList.remove('opacity-40', 'pointer-events-none');
+      } else if (state.activeToolTarget === 'ruler') {
+        angleInput.value = Math.round(state.ruler.angle);
+        scaleInput.value = Math.round(state.ruler.scale * 100);
+        scaleGroup.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        angleInput.value = Math.round(state.shapeAngle);
+        scaleGroup.classList.add('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function selectActiveToolTarget(target) {
+      state.activeToolTarget = target;
+      document.querySelectorAll('.target-btn').forEach((btn) => {
+        const isSelected = btn.id === `target-${target}`;
+        btn.className = isSelected
+          ? 'target-btn px-2 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
+          : 'target-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      });
+      syncControlInputs();
+    }
+
+    // 旋轉底部圖形（同步更新已完成的高；圖形旋轉時三角尺與直尺保持不動）
+    function setShapeAngle(newAngle) {
+      state.shapeAngle = newAngle;
+      if (state.completedAltitude) {
+        const shape = getCurrentShape();
+        const [A, B] = shape.base;
+        const matchedV =
+          shape.points.find((p) => p.name === state.completedAltitude.vertexName) || shape.targetVertex;
+        const F = getFootOfPerpendicular(matchedV, A, B);
+        state.completedAltitude = { F, V: matchedV, vertexName: matchedV.name };
+      }
+      renderAll();
+    }
+
+    // 縮放尺規數值（0.6 ~ 1.8）；以各自幾何中心為基準縮放，避免中心跳動
+    function setToolScale(toolType, newScale) {
+      const clamped = Math.max(0.6, Math.min(1.8, Math.round(newScale * 100) / 100));
+      if (toolType === 'setsquare') {
+        const ss = state.setSquare;
+        const center = getSetSquareWorldCenter();
+        const rad = (ss.angle * Math.PI) / 180;
+        const newLocalCx = (ss.baseWidth * clamped) / 3;
+        const newLocalCy = (2 * ss.baseHeight * clamped) / 3;
+        ss.scale = clamped;
+        ss.x = center.x - (newLocalCx * Math.cos(rad) - newLocalCy * Math.sin(rad));
+        ss.y = center.y - (newLocalCx * Math.sin(rad) + newLocalCy * Math.cos(rad));
+        ss.snapped = false;
+      } else if (toolType === 'ruler') {
+        const r = state.ruler;
+        const center = getRulerWorldCenter();
+        const rad = (r.angle * Math.PI) / 180;
+        const newLocalCx = (r.baseWidth * clamped) / 2;
+        const newLocalCy = (r.baseHeight * clamped) / 2;
+        r.scale = clamped;
+        r.x = center.x - (newLocalCx * Math.cos(rad) - newLocalCy * Math.sin(rad));
+        r.y = center.y - (newLocalCx * Math.sin(rad) + newLocalCy * Math.cos(rad));
+        r.snapped = false;
+      }
+      renderShape();
+      updateToolsTransform();
+    }
+
+    // 磁吸貼齊底邊輔助（三角尺：兩條直角邊皆可貼合底邊，另一條直角邊即為垂直畫高邊）
+    function trySnapSetSquareToBase() {
+      const shape = getCurrentShape();
+      const [A, B] = shape.base;
+      const ss = state.setSquare;
+
+      const baseAngleDeg = (Math.atan2(B.y - A.y, B.x - A.x) * 180) / Math.PI;
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      const h = ss.baseHeight * ss.scale;
+      const w = ss.baseWidth * ss.scale;
+
+      // 兩條直角邊貼合底邊時的目標角度：
+      // 模式 A：水平直角邊 (0,h)->(w,h) 貼底邊
+      // 模式 B：垂直直角邊 (0,0)->(0,h) 貼底邊（旋轉 +90° 或 -90°）
+      const candidates = [
+        baseAngleDeg,
+        baseAngleDeg + 180,
+        baseAngleDeg + 90,
+        baseAngleDeg - 90
+      ];
+
+      let bestTargetDeg = null;
+      let minAngleDiff = 999;
+
+      for (const cand of candidates) {
+        const diff = (((ss.angle - cand) % 360) + 540) % 360 - 180;
+        if (Math.abs(diff) < minAngleDiff) {
+          minAngleDiff = Math.abs(diff);
+          bestTargetDeg = cand;
+        }
+      }
+
+      if (minAngleDiff > 12) {
+        if (ss.snapped) {
+          ss.snapped = false;
+          renderShape();
+        }
+        return;
+      }
+
+      const rad = (bestTargetDeg * Math.PI) / 180;
+      // 直角頂點 (0, h) 的世界座標
+      const cornerX = ss.x - h * Math.sin(rad);
+      const cornerY = ss.y + h * Math.cos(rad);
+      const dist = distToLine({ x: cornerX, y: cornerY }, A, B);
+
+      if (dist < 18) {
+        const foot = getFootOfPerpendicular({ x: cornerX, y: cornerY }, A, B);
+        const proj = (foot.x - A.x) * ux + (foot.y - A.y) * uy;
+
+        if (proj >= -w - 180 && proj <= len + w + 180) {
+          ss.angle = bestTargetDeg;
+          ss.x = foot.x + h * Math.sin(rad);
+          ss.y = foot.y - h * Math.cos(rad);
+          if (!ss.snapped) {
+            ss.snapped = true;
+            renderShape();
+          }
+          return;
+        }
+      }
+
+      if (ss.snapped) {
+        ss.snapped = false;
+        renderShape();
+      }
+    }
+
+    // 磁吸貼齊底邊輔助（直尺：任一條短邊貼合底邊，兩條長邊即垂直於底邊可用來畫高）
+    function trySnapRulerToBase() {
+      const shape = getCurrentShape();
+      const [A, B] = shape.base;
+      const r = state.ruler;
+
+      const baseAngleDeg = (Math.atan2(B.y - A.y, B.x - A.x) * 180) / Math.PI;
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      // 直尺短邊垂直於長邊（r.angle），因此短邊貼合底邊時 r.angle 與底邊垂直（±90°）
+      const candidates = [baseAngleDeg + 90, baseAngleDeg - 90];
+      let bestTargetDeg = null;
+      let minAngleDiff = 999;
+
+      for (const cand of candidates) {
+        const diff = (((r.angle - cand) % 360) + 540) % 360 - 180;
+        if (Math.abs(diff) < minAngleDiff) {
+          minAngleDiff = Math.abs(diff);
+          bestTargetDeg = cand;
+        }
+      }
+
+      if (minAngleDiff > 12) {
+        if (r.snapped) {
+          r.snapped = false;
+          renderShape();
+        }
+        return;
+      }
+
+      const rad = (bestTargetDeg * Math.PI) / 180;
+      const w = r.baseWidth * r.scale;
+      const h = r.baseHeight * r.scale;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+
+      // 短邊 1 中點 (0, h/2) 與短邊 2 中點 (w, h/2)
+      const short1Mid = {
+        x: r.x - (h / 2) * sinA,
+        y: r.y + (h / 2) * cosA
+      };
+      const short2Mid = {
+        x: r.x + w * cosA - (h / 2) * sinA,
+        y: r.y + w * sinA + (h / 2) * cosA
+      };
+
+      const d1 = distToLine(short1Mid, A, B);
+      const d2 = distToLine(short2Mid, A, B);
+
+      if (d1 < 18 || d2 < 18) {
+        const useFirst = d1 <= d2;
+        const targetMid = useFirst ? short1Mid : short2Mid;
+        const foot = getFootOfPerpendicular(targetMid, A, B);
+        const proj = (foot.x - A.x) * ux + (foot.y - A.y) * uy;
+
+        if (proj >= -180 && proj <= len + 180) {
+          r.angle = bestTargetDeg;
+          if (useFirst) {
+            r.x = foot.x + (h / 2) * sinA;
+            r.y = foot.y - (h / 2) * cosA;
+          } else {
+            r.x = foot.x - w * cosA + (h / 2) * sinA;
+            r.y = foot.y - w * sinA - (h / 2) * cosA;
+          }
+          if (!r.snapped) {
+            r.snapped = true;
+            renderShape();
+          }
+          return;
+        }
+      }
+
+      if (r.snapped) {
+        r.snapped = false;
+        renderShape();
+      }
+    }
+
+    // 沿尺規一鍵畫高（支援平行四邊形與梯形對邊的兩個頂點）
+    function autoDrawAlongTool() {
+      if (state.isAnimating) return;
+      const shape = getCurrentShape();
+      const [A, B] = shape.base;
+
+      if (state.showSetSquare && state.setSquare.snapped) {
+        const ss = state.setSquare;
+        const rad = (ss.angle * Math.PI) / 180;
+        const w = ss.baseWidth * ss.scale;
+        const h = ss.baseHeight * ss.scale;
+        const pCorner = {
+          x: ss.x - h * Math.sin(rad),
+          y: ss.y + h * Math.cos(rad)
+        };
+        const pTop = { x: ss.x, y: ss.y };
+        const pRight = {
+          x: ss.x + w * Math.cos(rad) - h * Math.sin(rad),
+          y: ss.y + w * Math.sin(rad) + h * Math.cos(rad)
+        };
+
+        for (const V of shape.targetVertices) {
+          const F = getFootOfPerpendicular(V, A, B);
+          const leg1Ok = distToSegment(V, pCorner, pTop) < 32 && distToSegment(F, pCorner, pTop) < 32;
+          const leg2Ok = distToSegment(V, pCorner, pRight) < 32 && distToSegment(F, pCorner, pRight) < 32;
+          if (leg1Ok || leg2Ok) {
+            state.completedAltitude = { F, V, vertexName: V.name };
+            renderAll();
+            showToast(`✨ 完美對齊！已沿三角尺直角邊從頂點 ${V.name} 畫出標準的高。`, 'success');
+            return;
+          }
+        }
+      }
+
+      if (state.showRuler) {
+        const r = state.ruler;
+        const rad = (r.angle * Math.PI) / 180;
+        const w = r.baseWidth * r.scale;
+        const h = r.baseHeight * r.scale;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+
+        const topStart = { x: r.x, y: r.y };
+        const topEnd = { x: r.x + w * cosA, y: r.y + w * sinA };
+        const botStart = { x: r.x - h * sinA, y: r.y + h * cosA };
+        const botEnd = { x: botStart.x + w * cosA, y: botStart.y + w * sinA };
+
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const bLen = Math.hypot(dx, dy) || 1;
+        const dotNorm = Math.abs(cosA * (dx / bLen) + sinA * (dy / bLen));
+
+        if (dotNorm < 0.22) {
+          for (const V of shape.targetVertices) {
+            const F = getFootOfPerpendicular(V, A, B);
+            const topLongOk = distToSegment(F, topStart, topEnd) < 35 && distToSegment(V, topStart, topEnd) < 35;
+            const botLongOk = distToSegment(F, botStart, botEnd) < 35 && distToSegment(V, botStart, botEnd) < 35;
+            if (topLongOk || botLongOk) {
+              state.completedAltitude = { F, V, vertexName: V.name };
+              renderAll();
+              showToast(`✨ 對齊精準！已沿直尺長邊從頂點 ${V.name} 畫出標準的高。`, 'success');
+              return;
+            }
+          }
+        }
+      }
+
+      showToast('💡 請先將三角尺任一直角邊或直尺短邊貼合底邊，並用另一邊對準任一對邊頂點再畫高。', 'warn');
+    }
+
+    // ==========================================
+    // 5. 畫筆畫高與檢核判定
+    // ==========================================
+    function evaluateDrawnLine(x1, y1, x2, y2) {
+      const drawLen = Math.hypot(x2 - x1, y2 - y1);
+      if (drawLen < 25) {
+        state.userDrawing = null;
+        renderAltitudeLayer();
+        return;
+      }
+
+      const shape = getCurrentShape();
+      const [A, B] = shape.base;
+
+      const segDx = x2 - x1;
+      const segDy = y2 - y1;
+      const segLen = Math.hypot(segDx, segDy) || 1;
+
+      const baseDx = B.x - A.x;
+      const baseDy = B.y - A.y;
+      const baseLen = Math.hypot(baseDx, baseDy) || 1;
+
+      // 檢查畫出的線段是否接近垂直於底邊 AB（點積接近 0）
+      const dotNorm = Math.abs((segDx / segLen) * (baseDx / baseLen) + (segDy / segLen) * (baseDy / baseLen));
+      const isPerpendicular = dotNorm < 0.22;
+
+      // 檢查線段是否靠近任一可畫高頂點 V 與其對應垂足 F
+      let matchedPair = null;
+      for (const V of shape.targetVertices) {
+        const F = getFootOfPerpendicular(V, A, B);
+        const d1Start = Math.hypot(x1 - F.x, y1 - F.y);
+        const d1End = Math.hypot(x2 - F.x, y2 - F.y);
+        const d2Start = Math.hypot(x1 - V.x, y1 - V.y);
+        const d2End = Math.hypot(x2 - V.x, y2 - V.y);
+
+        if (Math.min(d1Start, d1End) < 42 && Math.min(d2Start, d2End) < 42) {
+          matchedPair = { F, V, vertexName: V.name };
+          break;
+        }
+      }
+
+      state.userDrawing = null;
+
+      if (isPerpendicular && matchedPair) {
+        state.completedAltitude = matchedPair;
+        renderAll();
+        showToast(`🎉 太棒了！你成功從頂點 ${matchedPair.vertexName} 畫出了垂直於底邊的高！`, 'success');
+      } else if (!isPerpendicular) {
+        renderAltitudeLayer();
+        showToast('💡 這條線還不夠垂直於紅色「底」邊，請再對齊直角調整看看！', 'warn');
+      } else {
+        renderAltitudeLayer();
+        showToast('💡 高線必須連接到底邊的垂足與對邊的頂點喔！', 'warn');
+      }
+    }
+
+    // ==========================================
+    // 6. 單獨演示動畫：三角尺演示 / 直尺演示
+    // ==========================================
+    function runSetSquareDemoAnimation() {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+      state.completedAltitude = null;
+      state.userDrawing = null;
+      renderAltitudeLayer();
+      selectActiveToolTarget('setsquare');
+
+      try {
+        const shape = getCurrentShape();
+        const [A, B] = shape.base;
+        const V = shape.targetVertex;
+        const F = getFootOfPerpendicular(V, A, B);
+
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+
+        let nx = -uy;
+        let ny = ux;
+        if ((V.x - F.x) * nx + (V.y - F.y) * ny < 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+
+        const altLen = Math.hypot(V.x - F.x, V.y - F.y);
+        const idealScale = Math.max(0.85, Math.min(1.4, (altLen + 45) / state.setSquare.baseHeight));
+        setToolScale('setsquare', idealScale);
+
+        const projV = (V.x - A.x) * ux + (V.y - A.y) * uy;
+        if ((projV < -5 || projV > len + 5) && !state.showExtLine) {
+          state.showExtLine = true;
+          document.getElementById('badge-extline').textContent = '顯示';
+          renderShape();
+        }
+
+        state.showSetSquare = true;
+        state.showRuler = false;
+        updateToggleButtonsUI();
+        renderSetSquare();
+        renderRuler();
+
+        const startSS = {
+          x: state.setSquare.x,
+          y: state.setSquare.y,
+          angle: state.setSquare.angle
+        };
+
+        const targetAngleDeg = (Math.atan2(ny, nx) * 180) / Math.PI + 90;
+        const h = state.setSquare.baseHeight * state.setSquare.scale;
+        const targetRad = (targetAngleDeg * Math.PI) / 180;
+
+        const slideStartCorner = {
+          x: A.x + Math.max(-60, Math.min(len - 20, 15)) * ux,
+          y: A.y + Math.max(-60, Math.min(len - 20, 15)) * uy
+        };
+        const midSS = {
+          x: slideStartCorner.x + h * Math.sin(targetRad),
+          y: slideStartCorner.y - h * Math.cos(targetRad),
+          angle: targetAngleDeg
+        };
+
+        const endSS = {
+          x: F.x + h * Math.sin(targetRad),
+          y: F.y - h * Math.cos(targetRad),
+          angle: targetAngleDeg
+        };
+
+        showToast('📐 三角尺演示 1/3：旋轉並將直角邊靠緊紅色「底」邊...', 'info');
+
+        const t0 = performance.now();
+        const d1 = 750;
+        const d2 = 800;
+        const d3 = 650;
+
+        function easeInOut(t) {
+          return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        }
+
+        function step(now) {
+          try {
+            const elapsed = now - t0;
+            if (elapsed < d1) {
+              const p = easeInOut(elapsed / d1);
+              state.setSquare.x = startSS.x + (midSS.x - startSS.x) * p;
+              state.setSquare.y = startSS.y + (midSS.y - startSS.y) * p;
+              state.setSquare.angle = startSS.angle + (midSS.angle - startSS.angle) * p;
+              const wasSnapped = state.setSquare.snapped;
+              state.setSquare.snapped = p > 0.85;
+              if (wasSnapped !== state.setSquare.snapped) renderShape();
+              updateToolsTransform();
+              requestAnimationFrame(step);
+            } else if (elapsed < d1 + d2) {
+              if (!state.setSquare.snapped) {
+                state.setSquare.snapped = true;
+                renderShape();
+              }
+              if (elapsed - d1 < 35) {
+                showToast('📐 三角尺演示 2/3：沿著底邊滑動三角尺，直到另一直角邊對齊目標頂點...', 'info');
+              }
+              const p = easeInOut((elapsed - d1) / d2);
+              state.setSquare.x = midSS.x + (endSS.x - midSS.x) * p;
+              state.setSquare.y = midSS.y + (endSS.y - midSS.y) * p;
+              state.setSquare.angle = endSS.angle;
+              updateToolsTransform();
+              requestAnimationFrame(step);
+            } else if (elapsed < d1 + d2 + d3) {
+              if (elapsed - (d1 + d2) < 35) {
+                showToast('📐 三角尺演示 3/3：沿著垂直直角邊畫出高線！', 'info');
+              }
+              const p = easeInOut((elapsed - d1 - d2) / d3);
+              state.userDrawing = {
+                x1: F.x,
+                y1: F.y,
+                x2: F.x + (V.x - F.x) * p,
+                y2: F.y + (V.y - F.y) * p
+              };
+              renderAltitudeLayer();
+              requestAnimationFrame(step);
+            } else {
+              state.userDrawing = null;
+              state.completedAltitude = { F, V, vertexName: V.name };
+              state.isAnimating = false;
+              renderAll();
+              showToast('✨ 直角三角尺單獨演示完成！', 'success');
+            }
+          } catch (err) {
+            state.isAnimating = false;
+            state.userDrawing = null;
+            showToast('⚠️ 演示過程發生異常，已自動解除鎖定。', 'warn');
+          }
+        }
+
+        requestAnimationFrame(step);
+      } catch (err) {
+        state.isAnimating = false;
+        state.userDrawing = null;
+        showToast('⚠️ 無法啟動三角尺演示，請重設後再試一次。', 'warn');
+      }
+    }
+
+    function runRulerDemoAnimation() {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+      state.completedAltitude = null;
+      state.userDrawing = null;
+      renderAltitudeLayer();
+      selectActiveToolTarget('ruler');
+
+      try {
+        const shape = getCurrentShape();
+        const [A, B] = shape.base;
+        const V = shape.targetVertex;
+        const F = getFootOfPerpendicular(V, A, B);
+
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+
+        const projV = (V.x - A.x) * ux + (V.y - A.y) * uy;
+        if ((projV < -5 || projV > len + 5) && !state.showExtLine) {
+          state.showExtLine = true;
+          document.getElementById('badge-extline').textContent = '顯示';
+          renderShape();
+        }
+
+        state.showRuler = true;
+        state.showSetSquare = false;
+        updateToggleButtonsUI();
+        renderSetSquare();
+        renderRuler();
+
+        const altLen = Math.hypot(V.x - F.x, V.y - F.y);
+        const rulerIdealScale = Math.max(0.85, Math.min(1.5, (altLen + 90) / state.ruler.baseWidth));
+        setToolScale('ruler', rulerIdealScale);
+
+        const startR = {
+          x: state.ruler.x,
+          y: state.ruler.y,
+          angle: state.ruler.angle
+        };
+
+        let perpAngleDeg = (Math.atan2(V.y - F.y, V.x - F.x) * 180) / Math.PI;
+        if (Number.isNaN(perpAngleDeg) || altLen < 1) {
+          perpAngleDeg = ((Math.atan2(dy, dx) * 180) / Math.PI) + 90;
+        }
+        const perpRad = (perpAngleDeg * Math.PI) / 180;
+
+        const rStartAligned = {
+          x: F.x - 25 * Math.cos(perpRad),
+          y: F.y - 25 * Math.sin(perpRad),
+          angle: perpAngleDeg
+        };
+        const rMidAligned = {
+          x: F.x,
+          y: F.y,
+          angle: perpAngleDeg
+        };
+
+        showToast('📏 直尺演示 1/3：旋轉直尺，將直尺的「短邊」貼合紅色底邊...', 'info');
+
+        const t0 = performance.now();
+        const d1 = 750;
+        const d2 = 650;
+        const d3 = 650;
+
+        function easeInOut(t) {
+          return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        }
+
+        function step(now) {
+          try {
+            const elapsed = now - t0;
+            if (elapsed < d1) {
+              const p = easeInOut(elapsed / d1);
+              state.ruler.x = startR.x + (rStartAligned.x - startR.x) * p;
+              state.ruler.y = startR.y + (rStartAligned.y - startR.y) * p;
+              state.ruler.angle = startR.angle + (rStartAligned.angle - startR.angle) * p;
+              const wasSnapped = state.ruler.snapped;
+              state.ruler.snapped = p > 0.85;
+              if (wasSnapped !== state.ruler.snapped) renderShape();
+              updateToolsTransform();
+              requestAnimationFrame(step);
+            } else if (elapsed < d1 + d2) {
+              if (!state.ruler.snapped) {
+                state.ruler.snapped = true;
+                renderShape();
+              }
+              if (elapsed - d1 < 35) {
+                showToast('📏 直尺演示 2/3：保持短邊貼緊底邊，滑動直尺使「長邊」對準目標頂點...', 'info');
+              }
+              const p = easeInOut((elapsed - d1) / d2);
+              state.ruler.x = rStartAligned.x + (rMidAligned.x - rStartAligned.x) * p;
+              state.ruler.y = rStartAligned.y + (rMidAligned.y - rStartAligned.y) * p;
+              state.ruler.angle = rStartAligned.angle;
+              updateToolsTransform();
+              requestAnimationFrame(step);
+            } else if (elapsed < d1 + d2 + d3) {
+              if (elapsed - (d1 + d2) < 35) {
+                showToast('📏 直尺演示 3/3：沿著直尺的「長邊」從垂足向頂點畫出高線！', 'info');
+              }
+              const p = easeInOut((elapsed - d1 - d2) / d3);
+              state.userDrawing = {
+                x1: F.x,
+                y1: F.y,
+                x2: F.x + (V.x - F.x) * p,
+                y2: F.y + (V.y - F.y) * p
+              };
+              renderAltitudeLayer();
+              requestAnimationFrame(step);
+            } else {
+              state.userDrawing = null;
+              state.completedAltitude = { F, V, vertexName: V.name };
+              state.isAnimating = false;
+              renderAll();
+              showToast('✨ 直尺短邊貼底、長邊畫高演示完成！', 'success');
+            }
+          } catch (err) {
+            state.isAnimating = false;
+            state.userDrawing = null;
+            showToast('⚠️ 演示過程發生異常，已自動解除鎖定。', 'warn');
+          }
+        }
+
+        requestAnimationFrame(step);
+      } catch (err) {
+        state.isAnimating = false;
+        state.userDrawing = null;
+        showToast('⚠️ 無法啟動直尺演示，請重設後再試一次。', 'warn');
+      }
+    }
+
+    // ==========================================
+    // 7. 畫布互動事件綁定
+    // ==========================================
+    function initCanvasInteractions() {
+      const svg = document.getElementById('canvas');
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (state.isAnimating) return;
+        const pt = clientToSvgPoint(svg, e.clientX, e.clientY);
+
+        if (state.mode === 'draw') {
+          state.userDrawing = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+          dragContext = { type: 'draw-line', start: pt };
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!dragContext || state.isAnimating) return;
+        const pt = clientToSvgPoint(svg, e.clientX, e.clientY);
+
+        if (dragContext.type === 'move-setsquare') {
+          state.setSquare.x = pt.x - dragContext.offsetX;
+          state.setSquare.y = pt.y - dragContext.offsetY;
+          trySnapSetSquareToBase();
+          updateToolsTransform();
+        } else if (dragContext.type === 'rotate-setsquare') {
+          const curVecAngle = (Math.atan2(pt.y - dragContext.center.y, pt.x - dragContext.center.x) * 180) / Math.PI;
+          const nextAngle = dragContext.startAngle + (curVecAngle - dragContext.startVecAngle);
+          rotateSetSquareAroundCenter(nextAngle);
+          trySnapSetSquareToBase();
+          updateToolsTransform();
+        } else if (dragContext.type === 'scale-setsquare') {
+          const curDist = Math.max(25, Math.hypot(pt.x - dragContext.center.x, pt.y - dragContext.center.y));
+          const nextScale = dragContext.startScale * (curDist / dragContext.startDist);
+          setToolScale('setsquare', nextScale);
+        } else if (dragContext.type === 'move-ruler') {
+          state.ruler.x = pt.x - dragContext.offsetX;
+          state.ruler.y = pt.y - dragContext.offsetY;
+          trySnapRulerToBase();
+          updateToolsTransform();
+        } else if (dragContext.type === 'rotate-ruler') {
+          const curVecAngle = (Math.atan2(pt.y - dragContext.center.y, pt.x - dragContext.center.x) * 180) / Math.PI;
+          const nextAngle = dragContext.startAngle + (curVecAngle - dragContext.startVecAngle);
+          rotateRulerAroundCenter(nextAngle);
+          trySnapRulerToBase();
+          updateToolsTransform();
+        } else if (dragContext.type === 'scale-ruler') {
+          const curDist = Math.max(25, Math.hypot(pt.x - dragContext.center.x, pt.y - dragContext.center.y));
+          const nextScale = dragContext.startScale * (curDist / dragContext.startDist);
+          setToolScale('ruler', nextScale);
+        } else if (dragContext.type === 'rotate-shape') {
+          const curVecAngle = (Math.atan2(pt.y - dragContext.center.y, pt.x - dragContext.center.x) * 180) / Math.PI;
+          const nextShapeAngle = dragContext.startShapeAngle + (curVecAngle - dragContext.startVecAngle);
+          setShapeAngle(nextShapeAngle);
+        } else if (dragContext.type === 'draw-line') {
+          state.userDrawing = {
+            x1: dragContext.start.x,
+            y1: dragContext.start.y,
+            x2: pt.x,
+            y2: pt.y
+          };
+          renderAltitudeLayer();
+        }
+      });
+
+      const finishDrag = (e) => {
+        if (!dragContext) return;
+        if (dragContext.type === 'draw-line' && state.userDrawing) {
+          evaluateDrawnLine(
+            state.userDrawing.x1,
+            state.userDrawing.y1,
+            state.userDrawing.x2,
+            state.userDrawing.y2
+          );
+        }
+        dragContext = null;
+        if (svg.hasPointerCapture(e.pointerId)) {
+          svg.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      svg.addEventListener('pointerup', finishDrag);
+      svg.addEventListener('pointercancel', finishDrag);
+    }
+
+    // ==========================================
+    // 8. 綁定所有 UI 控制項事件
+    // ==========================================
+    function initUIEvents() {
+      // 圖形類別切換
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.isAnimating) return;
+          state.category = btn.dataset.category;
+          state.variantIndex = 0;
+          state.shapeAngle = 0;
+          state.completedAltitude = null;
+          state.userDrawing = null;
+
+          document.querySelectorAll('.cat-btn').forEach((b) => {
+            const active = b.dataset.category === state.category;
+            b.className = active
+              ? 'cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm'
+              : 'cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white';
+          });
+
+          renderAll();
+        });
+      });
+
+      // 顯示 / 隱藏直角三角尺
+      document.getElementById('toggle-setsquare').addEventListener('click', () => {
+        if (state.isAnimating) return;
+        state.showSetSquare = !state.showSetSquare;
+        if (state.showSetSquare) selectActiveToolTarget('setsquare');
+        updateToggleButtonsUI();
+        renderSetSquare();
+        updateToolsTransform();
+      });
+
+      // 顯示 / 隱藏直尺
+      document.getElementById('toggle-ruler').addEventListener('click', () => {
+        if (state.isAnimating) return;
+        state.showRuler = !state.showRuler;
+        if (state.showRuler) selectActiveToolTarget('ruler');
+        updateToggleButtonsUI();
+        renderRuler();
+        updateToolsTransform();
+      });
+
+      // 顯示 / 隱藏底邊延長線
+      document.getElementById('toggle-extline').addEventListener('click', () => {
+        if (state.isAnimating) return;
+        state.showExtLine = !state.showExtLine;
+        document.getElementById('badge-extline').textContent = state.showExtLine ? '顯示' : '隱藏';
+        renderShape();
+      });
+
+      // 模式切換：移動旋轉 vs 畫筆畫高
+      document.getElementById('mode-move').addEventListener('click', () => setMode('move'));
+      document.getElementById('mode-draw').addEventListener('click', () => setMode('draw'));
+
+      // 微調目標切換（三角尺 / 直尺 / 圖形）
+      document.getElementById('target-setsquare').addEventListener('click', () => selectActiveToolTarget('setsquare'));
+      document.getElementById('target-ruler').addEventListener('click', () => selectActiveToolTarget('ruler'));
+      document.getElementById('target-shape').addEventListener('click', () => selectActiveToolTarget('shape'));
+
+      // 角度微調按鈕與直接輸入數值（支援三角尺、直尺與底部圖形）
+      const rotateActiveTarget = (deltaDeg) => {
+        if (state.activeToolTarget === 'setsquare') {
+          rotateSetSquareAroundCenter(state.setSquare.angle + deltaDeg);
+          state.setSquare.snapped = false;
+          updateToolsTransform();
+        } else if (state.activeToolTarget === 'ruler') {
+          rotateRulerAroundCenter(state.ruler.angle + deltaDeg);
+          state.ruler.snapped = false;
+          updateToolsTransform();
+        } else if (state.activeToolTarget === 'shape') {
+          setShapeAngle(state.shapeAngle + deltaDeg);
+        }
+      };
+
+      document.getElementById('btn-rot-ccw').addEventListener('click', () => rotateActiveTarget(-5));
+      document.getElementById('btn-rot-cw').addEventListener('click', () => rotateActiveTarget(5));
+      document.getElementById('btn-rot-reset').addEventListener('click', () => {
+        if (state.activeToolTarget === 'setsquare') {
+          rotateSetSquareAroundCenter(0);
+          state.setSquare.snapped = false;
+          updateToolsTransform();
+        } else if (state.activeToolTarget === 'ruler') {
+          rotateRulerAroundCenter(0);
+          state.ruler.snapped = false;
+          updateToolsTransform();
+        } else if (state.activeToolTarget === 'shape') {
+          setShapeAngle(0);
+        }
+      });
+
+      document.getElementById('input-angle').addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) {
+          if (state.activeToolTarget === 'setsquare') {
+            rotateSetSquareAroundCenter(val);
+            state.setSquare.snapped = false;
+            updateToolsTransform();
+          } else if (state.activeToolTarget === 'ruler') {
+            rotateRulerAroundCenter(val);
+            state.ruler.snapped = false;
+            updateToolsTransform();
+          } else if (state.activeToolTarget === 'shape') {
+            setShapeAngle(val);
+          }
+        }
+      });
+
+      // 大小縮放按鈕與直接輸入百分比（支援三角尺與直尺）
+      const adjustActiveScale = (deltaPercent) => {
+        if (state.activeToolTarget === 'ruler') {
+          setToolScale('ruler', state.ruler.scale + deltaPercent / 100);
+        } else {
+          setToolScale('setsquare', state.setSquare.scale + deltaPercent / 100);
+        }
+      };
+
+      document.getElementById('btn-scale-down').addEventListener('click', () => adjustActiveScale(-10));
+      document.getElementById('btn-scale-up').addEventListener('click', () => adjustActiveScale(10));
+      document.getElementById('btn-scale-reset').addEventListener('click', () => {
+        if (state.activeToolTarget === 'ruler') {
+          setToolScale('ruler', 1);
+        } else {
+          setToolScale('setsquare', 1);
+        }
+      });
+
+      document.getElementById('input-scale').addEventListener('change', (e) => {
+        const pct = parseFloat(e.target.value);
+        if (!Number.isNaN(pct)) {
+          if (state.activeToolTarget === 'ruler') {
+            setToolScale('ruler', pct / 100);
+          } else {
+            setToolScale('setsquare', pct / 100);
+          }
+        }
+      });
+
+      // 快捷動作按鈕
+      document.getElementById('btn-auto-draw').addEventListener('click', autoDrawAlongTool);
+      document.getElementById('btn-demo-setsquare').addEventListener('click', runSetSquareDemoAnimation);
+      document.getElementById('btn-demo-ruler').addEventListener('click', runRulerDemoAnimation);
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (state.isAnimating) return;
+        state.shapeAngle = 0;
+        state.completedAltitude = null;
+        state.userDrawing = null;
+        state.setSquare = {
+          x: 615,
+          y: 235,
+          angle: 0,
+          baseWidth: 165,
+          baseHeight: 165,
+          scale: 1,
+          snapped: false
+        };
+        state.ruler = {
+          x: 560,
+          y: 120,
+          angle: 0,
+          baseWidth: 280,
+          baseHeight: 46,
+          scale: 1,
+          snapped: false
+        };
+        renderAll();
+        showToast('🔄 已清除重設本題與尺規位置', 'info');
+      });
+    }
+
+    function updateToggleButtonsUI() {
+      const ssBtn = document.getElementById('toggle-setsquare');
+      const ssBadge = document.getElementById('badge-ss');
+      if (state.showSetSquare) {
+        ssBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition flex items-center gap-1.5';
+        ssBadge.textContent = '顯示';
+        ssBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-full bg-sky-600 text-white';
+      } else {
+        ssBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5';
+        ssBadge.textContent = '隱藏';
+        ssBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-full bg-slate-400 text-white';
+      }
+
+      const rBtn = document.getElementById('toggle-ruler');
+      const rBadge = document.getElementById('badge-ruler');
+      if (state.showRuler) {
+        rBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition flex items-center gap-1.5';
+        rBadge.textContent = '顯示';
+        rBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-full bg-amber-600 text-white';
+      } else {
+        rBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5';
+        rBadge.textContent = '隱藏';
+        rBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-full bg-slate-400 text-white';
+      }
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      const moveBtn = document.getElementById('mode-move');
+      const drawBtn = document.getElementById('mode-draw');
+
+      if (newMode === 'move') {
+        moveBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1';
+        drawBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1';
+      } else {
+        drawBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1';
+        moveBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1';
+      }
+
+      renderShape();
+      renderSetSquare();
+      renderRuler();
+      updateToolsTransform();
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-2xl text-white text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap transition';
+      if (type === 'success') {
+        toast.classList.add('bg-emerald-700/95');
+      } else if (type === 'warn') {
+        toast.classList.add('bg-amber-700/95');
+      } else {
+        toast.classList.add('bg-slate-900/90');
+      }
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      initUIEvents();
+      initCanvasInteractions();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
