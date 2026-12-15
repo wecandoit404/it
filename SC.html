@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>圖形的 S 與 C｜五年級數學學生版・練習用（不含解答）</title>
+<style>
+  :root{
+    --paper:#fffdf8;
+    --page:#e8e5dc;
+    --ink:#20303f;
+    --ink-2:#4b5b69;
+    --muted:#78838c;
+    --line:#dcd6c7;
+    --area:#12807f;          /* 面積：藍綠 */
+    --area-bg:#dff2f0;
+    --area-soft:#f1faf9;
+    --peri:#d9602b;          /* 周長：橘 */
+    --peri-bg:#fdece1;
+    --peri-soft:#fff7f1;
+    --gold:#e8a92c;
+    --gold-bg:#fff3d6;
+    --radius:14px;
+    --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Hiragino Sans TC",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      linear-gradient(rgba(0,0,0,.022) 1px,transparent 1px) 0 0/22px 22px,
+      linear-gradient(90deg,rgba(0,0,0,.022) 1px,transparent 1px) 0 0/22px 22px,
+      var(--page);
+    padding:28px 16px 60px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.hide-ans .ans-body{display:none;}
+  body.hide-ans .answers{display:none;}   /* 學生版：整段解答不上螢幕 */
+
+  /* ---------- 工具列（不列印） ---------- */
+  .toolbar{
+    max-width:920px;margin:0 auto 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    font-size:13px;color:var(--ink-2);
+  }
+  .toolbar .sp{flex:1;}
+  .btn{
+    font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;
+    border:2px solid var(--ink);background:#fff;color:var(--ink);
+    padding:7px 14px;border-radius:8px;box-shadow:3px 3px 0 var(--ink);
+  }
+  .btn:hover{background:var(--gold-bg);}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+  .toolbar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;}
+  .toolbar input{width:16px;height:16px;accent-color:var(--area);}
+
+  /* ---------- 紙張 ---------- */
+  .sheet{
+    max-width:920px;margin:0 auto;background:var(--paper);
+    border:1px solid #d3ccbb;border-radius:6px;
+    box-shadow:0 14px 40px rgba(40,50,60,.14);
+    padding:44px 50px 50px;
+  }
+
+  /* ---------- 刊頭 ---------- */
+  .masthead{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:24px;}
+  .eyebrow{
+    display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;
+    color:#fff;background:var(--ink);padding:4px 12px;border-radius:4px;margin-bottom:12px;
+  }
+  h1{font-size:36px;line-height:1.2;margin:0 0 6px;letter-spacing:.04em;}
+  .lede{font-size:15px;color:var(--ink-2);margin:0 0 14px;font-weight:600;}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+  .meta span{background:#f3f0e8;border:1px solid var(--line);padding:3px 10px;border-radius:999px;}
+
+  .hero{
+    display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;
+    background:#f7f4ec;border:1px dashed #c9c0aa;border-radius:var(--radius);
+    padding:16px 20px;margin-bottom:28px;
+  }
+  .hero .k{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:2px;}
+  .hero .v{font-size:18px;font-weight:800;line-height:1.5;}
+  .hero .cell{flex:1 1 220px;}
+  .swatch{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;border-radius:3px;}
+  .swatch.a{background:var(--area-bg);border:2px solid var(--area);}
+  .swatch.p{background:#fff;border:3px solid var(--peri);}
+  .hero .note{flex:1 1 100%;font-size:13px;color:var(--ink-2);border-top:1px dashed #d4ccb8;padding-top:10px;margin-top:2px;}
+
+  /* ---------- 符號約定 ---------- */
+  .notation{background:#fff;border:2px solid var(--ink);border-radius:var(--radius);padding:13px 18px;margin-bottom:26px;}
+  .nt-head{font-size:15px;font-weight:800;margin-bottom:9px;}
+  .nt-head span{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px;}
+  .nt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px;font-size:13px;color:var(--ink-2);}
+  .nt-grid .nt:first-child,.nt-grid .nt:nth-child(4){grid-column:1/-1;}
+  .nt b{color:var(--area);}
+  .nt .fml{font-family:"Cambria Math",Georgia,serif;color:var(--area);font-weight:700;white-space:nowrap;}
+  .nt-foot{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px;font-size:12.5px;color:var(--ink-2);}
+  .hero .note .unit-tip{margin-top:6px;}
+  .frac{display:inline-block;vertical-align:middle;margin:0 4px;text-align:center;
+    font-family:"Cambria Math",Georgia,serif;font-size:11px;line-height:1.12;color:var(--area);font-weight:700;
+    white-space:nowrap;}
+  .frac span{display:block;padding:0 5px;}
+  .frac .num{border-bottom:1.5px solid var(--area);}
+  .nw{display:inline-block;white-space:nowrap;}
+  .fml-block{display:inline-block;margin-top:5px;font-size:1.06em;}
+  .big,.eq{white-space:nowrap;}
+  .nt-foot b{color:var(--peri);}
+
+  /* ---------- 單位換算（長度 / 平方） ---------- */
+  .units h3{font-size:15px;}
+  .ul-grid{display:grid;grid-template-columns:1fr 1fr .95fr;gap:11px;}
+  .ul-col{background:#fff;border:1px solid #e2c98c;border-radius:8px;padding:9px 11px;}
+  .ul-t{font-size:12.5px;font-weight:800;margin-bottom:6px;}
+  .ul-t.c{color:var(--peri);}
+  .ul-t.a{color:var(--area);}
+  .ul-chain{font-family:"Cambria Math",Georgia,serif;font-size:14.5px;font-weight:700;text-align:center;
+    padding:5px 0;border-top:1px dashed #e2c98c;border-bottom:1px dashed #e2c98c;white-space:nowrap;}
+  .ul-step{font-size:12px;color:var(--ink-2);text-align:center;line-height:1.5;margin-top:5px;}
+  .ul-step b{color:var(--ink);font-family:"Cambria Math",Georgia,serif;font-size:13px;}
+  .ul-desc{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.55;}
+  .ul-desc b{color:var(--ink);}
+  .ul-pic{display:flex;align-items:center;gap:9px;}
+  .ul-pic svg{flex:0 0 auto;shape-rendering:crispEdges;}
+  .ul-eg{margin-top:6px;font-size:12px;line-height:1.6;text-align:center;}
+  .ul-eg .fml{font-family:"Cambria Math",Georgia,serif;color:var(--ink);font-weight:700;white-space:nowrap;}
+  .ul-eq{margin-top:6px;text-align:center;font-family:"Cambria Math",Georgia,serif;font-size:12.5px;
+    font-weight:700;color:var(--area);white-space:nowrap;}
+  .dec{margin-top:9px;background:#fff8e6;border:1px dashed #e2c98c;border-radius:8px;padding:8px 11px;}
+  .dec-t{font-size:12.5px;font-weight:800;color:#8a5b06;margin-bottom:4px;}
+  .dec-rule{font-size:12px;line-height:1.6;color:var(--ink-2);}
+  .dec-rule b{color:#8a5b06;}
+  .dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:5px;font-size:12px;color:var(--ink-2);}
+  .dec-foot{margin-top:5px;font-size:12px;color:var(--ink-2);line-height:1.55;}
+  .dec-grid .fml,.dec-foot .fml{font-family:"Cambria Math",Georgia,serif;color:var(--area);font-weight:700;white-space:nowrap;}
+  .ul-note{margin-top:9px;border-top:1px dashed #e2c98c;padding-top:8px;font-size:12.5px;line-height:1.65;}
+  .ul-note b{color:#8a5b06;}
+  .ul-note .fml{font-family:"Cambria Math",Georgia,serif;color:var(--area);font-weight:700;white-space:nowrap;}
+
+  /* ---------- 章節 ---------- */
+  section{margin-bottom:30px;}
+  h2{
+    font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.03em;
+  }
+  h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;flex:0 0 28px;border-radius:7px;
+    background:var(--ink);color:#fff;font-size:13px;font-weight:800;letter-spacing:0;
+  }
+  h2 .hint{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0;}
+  h3{font-size:15px;margin:0 0 8px;}
+
+  /* ---------- 速查表 ---------- */
+  .quick{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;font-size:14.5px;}
+  .quick th{background:var(--ink);color:#fff;font-size:13px;letter-spacing:.06em;padding:9px 12px;text-align:left;}
+  .quick td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle;}
+  .quick tbody tr:nth-child(odd){background:#faf8f2;}
+  .quick td:first-child{font-weight:800;white-space:nowrap;}
+  .quick .fa{color:var(--area);font-weight:800;}
+  .quick .fp{color:var(--peri);font-weight:800;}
+  .quick .var{font-size:12px;color:var(--muted);font-weight:500;display:block;margin-top:1px;}
+  .fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:16px;letter-spacing:.02em;white-space:nowrap;}
+
+  /* ---------- 圖解卡 ---------- */
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .card{
+    border:2px solid var(--ink);border-radius:var(--radius);overflow:hidden;background:#fff;
+    box-shadow:4px 4px 0 #e3ddcc;
+  }
+  .card .top{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);}
+  .card .top .nm{font-size:17px;font-weight:800;}
+  .card .top .en{font-size:11px;color:var(--muted);letter-spacing:.08em;}
+  .card .diag-wrap{width:150px;flex:0 0 150px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px;}
+  .card .formulas{flex:1;min-width:0;}
+  .line-f{display:flex;align-items:baseline;gap:8px;font-size:14px;margin:3px 0;}
+  .tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap;letter-spacing:.05em;}
+  .tag.a{background:var(--area-bg);color:var(--area);border:1px solid var(--area);}
+  .tag.p{background:var(--peri-bg);color:var(--peri);border:1px solid var(--peri);}
+  .line-f .fml{font-size:15px;}
+  .card .tip{padding:9px 14px;background:#faf8f2;font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--line);}
+  .card .tip b{color:var(--peri);}
+
+  .diag{display:block;width:100%;height:auto;}
+  .diag .shape{fill:var(--area-bg);stroke:var(--peri);stroke-width:3;stroke-linejoin:round;}
+  .diag .hi{stroke:var(--area);stroke-width:2;stroke-dasharray:5 4;}
+  .diag .ra{fill:none;stroke:var(--area);stroke-width:1.7;}
+  .diag text{font-family:var(--font);font-size:11px;font-weight:700;fill:var(--ink);}
+  .diag text.hl{fill:var(--area);}
+
+  /* ---------- 推導 ---------- */
+  .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .why .card{box-shadow:3px 3px 0 #e3ddcc;}
+  .why h3{padding:12px 14px 0;}
+  .why .badge{font-size:11px;font-weight:800;color:#fff;background:var(--area);padding:2px 8px;border-radius:5px;margin-right:6px;}
+  .why .pics{padding:6px 12px 0;display:flex;align-items:center;gap:2px;}
+  .why .pics svg{flex:1;min-width:0;}
+  .why .arrow{font-size:20px;font-weight:800;color:var(--peri);flex:0 0 auto;}
+  .why .desc{padding:8px 14px 12px;font-size:13px;color:var(--ink-2);}
+  .why .desc strong{color:var(--area);}
+  .bigdiag{display:block;width:100%;height:auto;}
+  .bigdiag .t1{fill:var(--area-bg);stroke:var(--peri);stroke-width:2.5;stroke-linejoin:round;}
+  .bigdiag .t2{fill:var(--gold-bg);stroke:var(--peri);stroke-width:2.5;stroke-linejoin:round;}
+  .bigdiag .cut{stroke:var(--area);stroke-width:2;stroke-dasharray:5 4;}
+  .bigdiag .out{fill:none;stroke:var(--peri);stroke-width:2.5;stroke-linejoin:round;}
+  .bigdiag text{font-family:var(--font);font-size:10.5px;font-weight:700;fill:var(--ink);}
+  .bigdiag text.c{text-anchor:middle;}
+
+  /* ---------- 萬用公式 ---------- */
+  .master{background:var(--area-soft);border:2px solid var(--area);border-radius:var(--radius);padding:18px 20px;}
+  .master .big{
+    font-family:"Cambria Math",Georgia,serif;font-size:25px;font-weight:700;color:var(--area);
+    text-align:center;letter-spacing:.02em;margin:0 0 4px;
+  }
+  .master .sub{text-align:center;font-size:13px;color:var(--ink-2);margin-bottom:16px;}
+  .chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .chain .c{background:#fff;border:1px solid #b9dedb;border-radius:10px;padding:11px 12px;}
+  .chain .cond{font-size:12px;font-weight:800;color:var(--peri);margin-bottom:4px;}
+  .chain .res{font-size:14px;font-weight:800;}
+  .chain .eq{font-family:"Cambria Math",Georgia,serif;font-size:14px;color:var(--area);margin-top:2px;}
+  .master .foot{margin-top:12px;font-size:12.5px;color:var(--ink-2);border-top:1px dashed #add6d2;padding-top:9px;}
+
+  /* ---------- 錯誤 / 單位 ---------- */
+  .split{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;}
+  .traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px;}
+  .trap{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--peri);border-radius:9px;padding:9px 12px;font-size:13.5px;}
+  .trap .x{color:var(--peri);font-weight:900;flex:0 0 auto;}
+  .trap .o{color:var(--area);font-weight:900;flex:0 0 auto;}
+  .trap .tx{color:var(--ink-2);}
+  .trap .tx del{color:#a6a29a;}
+  .trap .tx b{color:var(--ink);}
+  .units{background:var(--gold-bg);border:2px solid var(--gold);border-radius:var(--radius);padding:14px 16px;}
+  .units h3{margin-bottom:8px;}
+  .units .row{font-size:13.5px;padding:5px 0;border-bottom:1px dashed #e2c98c;}
+  .units .row:last-of-type{border-bottom:none;}
+  .units .row b{font-family:"Cambria Math",Georgia,serif;font-size:15px;}
+  .units .warn{margin-top:10px;font-size:12.5px;font-weight:800;color:#8a5b06;}
+
+  /* ---------- 例題 / 練習 ---------- */
+  .ex{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:10px;}
+  .ex .q{font-size:14px;font-weight:700;margin-bottom:8px;}
+  .ex .q .no{display:inline-block;background:var(--ink);color:#fff;font-size:11px;padding:1px 8px;border-radius:4px;margin-right:8px;vertical-align:2px;}
+  .ex .steps{display:flex;gap:10px;flex-wrap:wrap;font-size:13.5px;}
+  .ex .step{flex:1 1 200px;background:#faf8f2;border-radius:7px;padding:7px 10px;}
+  .ex .step.a{background:var(--area-soft);border:1px solid #bfe3e0;}
+  .ex .step.p{background:var(--peri-soft);border:1px solid #f3cdb5;}
+  .ex .step .lb{font-size:11px;font-weight:800;letter-spacing:.05em;display:block;margin-bottom:2px;}
+  .ex .step.a .lb{color:var(--area);}
+  .ex .step.p .lb{color:var(--peri);}
+  .ex .step .fml{font-size:15px;}
+  .ex .concl{font-size:12.5px;color:var(--peri);font-weight:700;margin-top:8px;}
+
+  .qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .q{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:13.5px;display:flex;gap:9px;}
+  .q .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .q .hint{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+  /* ---------- 解答 ---------- */
+  .answers{border-top:3px solid var(--ink);padding-top:20px;}
+  .ans-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:13.5px;}
+  .ans-body .r{display:flex;gap:8px;border-bottom:1px dotted var(--line);padding:4px 0;}
+  .ans-body .r .n{font-weight:800;color:var(--area);flex:0 0 22px;}
+  .ans-body .r em{font-style:normal;color:var(--peri);font-weight:700;}
+  .ans-note{font-size:12px;color:var(--muted);margin-top:12px;}
+
+  /* ---------- 口訣 ---------- */
+  .chant{background:var(--ink);color:#fff;border-radius:var(--radius);padding:16px 20px;text-align:center;}
+  .chant .lb{font-size:11px;letter-spacing:.18em;color:#a9c6c5;font-weight:800;margin-bottom:6px;}
+  .chant .tx{font-size:16px;font-weight:800;line-height:1.9;letter-spacing:.04em;}
+  .chant .tx span{color:#ffd479;}
+  footer{margin-top:20px;text-align:center;font-size:11.5px;color:var(--muted);}
+
+  /* ---------- 響應式 ---------- */
+  @media (max-width:760px){
+    body{padding:14px 8px 34px;}
+    .sheet{padding:24px 18px 30px;}
+    h1{font-size:27px;}
+    .cards,.why,.chain,.split,.qs,.ans-body{grid-template-columns:1fr;}
+    .quick{font-size:13px;}
+    .quick .var{display:none;}
+    .quick th,.quick td{padding:8px 7px;}
+    .fml{font-size:14px;white-space:normal;}
+    .master .big{font-size:20px;}
+    .card .top{flex-wrap:wrap;}
+    .card .diag-wrap{width:130px;flex:0 0 130px;}
+    .nt-grid{grid-template-columns:1fr;}
+    .traps,.ul-grid,.dec-grid{grid-template-columns:1fr;}
+    .ul-chain{font-size:13px;white-space:normal;}
+    .ul-eg .fml,.dec-grid .fml,.dec-foot .fml{white-space:normal;}
+  }
+
+  /* ---------- 列印（A4） ---------- */
+  @page{size:A4 portrait;margin:11mm 12mm;}
+  @media print{
+    /* A4 內容闊約 700px，會誤觸手機版單欄規則，這裡全部明確覆寫回多欄 */
+    body{background:#fff;padding:0;font-size:10pt;line-height:1.55;}
+    footer{break-before:avoid;page-break-before:avoid;}
+    .toolbar{display:none;}
+    .sheet{max-width:none;border:none;border-radius:0;box-shadow:none;padding:0;}
+    h1{font-size:23pt;}
+    h2{font-size:13.5pt;margin-bottom:7px;break-after:avoid;page-break-after:avoid;}
+    section{margin-bottom:12px;}
+    .masthead{padding-bottom:10px;margin-bottom:12px;}
+    .hero{padding:10px 14px;margin-bottom:13px;}
+    .hero .note .unit-tip{margin-top:3px;}
+    .fml-block{margin-top:2px;}
+    .notation{padding:9px 12px;margin-bottom:11px;}
+    .nt-head{font-size:11.5pt;margin-bottom:5px;}
+    .nt-head span{font-size:9pt;}
+    .nt-grid{font-size:9.5pt;gap:3px 12px;}
+    .nt-foot{font-size:9pt;margin-top:4px;padding-top:3px;}
+    .cards,.qs,.ans-body{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:7px !important;}
+    .why,.chain{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:7px !important;}
+    /* 單列兩欄的 grid 無法在列內分頁，改成區塊才能接續上一頁、避免標題落單 */
+    .split{display:block !important;}
+    .traps{margin-bottom:7px;}
+    .card .top{flex-wrap:nowrap !important;gap:8px;padding:8px 10px;}
+    .card .diag-wrap{width:104px !important;flex:0 0 104px !important;}
+    .card .nm{font-size:13px;}
+    .card .tip{padding:6px 10px;font-size:10.5px;}
+    .line-f{font-size:11.5px;margin:1px 0;}
+    .line-f .fml,.quick .fml{font-size:12.5px;white-space:nowrap;}
+    .quick{font-size:11.5px;}
+    .quick .var{display:block;font-size:9.5px;}
+    .quick th,.quick td{padding:5px 8px;}
+    .why .desc{font-size:10.5px;padding:5px 10px 7px;}
+    .why h3{font-size:11.5px;padding:8px 10px 0;}
+    .master{padding:11px 14px;}
+    .master .big{font-size:17pt;}
+    .master .sub{margin-bottom:9px;}
+    .chain .c{padding:7px 9px;}
+    .chain .res{font-size:11.5px;}
+    .chain .eq{font-size:11px;}
+    .trap{font-size:10.5px;padding:6px 9px;}
+    .units{padding:8px 11px;break-inside:auto;}
+    .sec-q{break-before:auto;page-break-before:auto;}
+    .sec-q h2{break-after:avoid;page-break-after:avoid;}
+    body.skip-ans-print .qs .q{min-height:84px;}
+    .traps{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:6px;}
+    .units h3{font-size:11.5pt;margin-bottom:5px;}
+    .ul-grid{grid-template-columns:1fr 1fr .9fr !important;gap:7px;}
+    .ul-col{padding:6px 8px;}
+    .ul-t{font-size:9.5pt;margin-bottom:3px;}
+    .ul-chain{font-size:10.5pt;padding:3px 0;white-space:nowrap;}
+    .ul-step,.ul-desc{font-size:9pt;line-height:1.45;}
+    .ul-step{margin-top:3px;}
+    .ul-desc{margin-top:3px;}
+    .ul-pic{gap:6px;}
+    .ul-pic svg{width:76px;height:76px;}
+    .nw{white-space:nowrap !important;}
+    .ul-eq{font-size:9.5pt;margin-top:3px;white-space:nowrap;}
+    .ul-eg{font-size:9pt;line-height:1.45;margin-top:3px;}
+    .ul-eg .fml{font-size:9.5pt;white-space:nowrap;}
+    .dec{margin-top:6px;padding:5px 9px;}
+    .dec-t{font-size:9.5pt;margin-bottom:2px;}
+    .dec-rule{font-size:9pt;line-height:1.45;}
+    .dec-grid{grid-template-columns:1fr 1fr !important;gap:1px 10px;margin-top:3px;font-size:9pt;}
+    .dec-grid .fml,.dec-foot .fml{font-size:9.5pt;white-space:nowrap;}
+    .dec-foot{margin-top:3px;font-size:9pt;line-height:1.45;}
+    .ul-note{font-size:9pt;margin-top:5px;padding-top:5px;line-height:1.5;}
+    .ul-note .fml{font-size:9.5pt;}
+    .ex{padding:8px 11px;margin-bottom:5px;}
+    .ex .q{font-size:11.5px;margin-bottom:6px;}
+    .ex .steps{font-size:10.5px;gap:7px;}
+    .ex .step{padding:5px 8px;}
+    .ex .step .fml{font-size:12px;}
+    .q{font-size:10.5px;padding:6px 9px;}
+    .ans-body{font-size:10.5px;}
+    .chant{padding:7px 12px;}
+    .chant .tx{font-size:12pt;}
+    /* 只保護單張卡片，不要保護整組格線，否則會整組被推到下一頁留大片空白 */
+    .card,.ex,.trap,.q,.chain .c,.master,.quick,.why .card,.notation{break-inside:avoid;}
+    .cards,.why,.chain,.qs,.ans-body,.split{break-inside:auto;}
+    .answers{break-before:auto;}
+    body.hide-ans .ans-body{display:grid !important;}
+    body.skip-ans-print .answers{display:none;}
+    .chant{background:#20303f !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body class="hide-ans skip-ans-print">
+
+<div class="toolbar no-print">
+  <span style="display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;color:#fff;background:#12807f;padding:6px 13px;border-radius:6px;">學生版 · 練習用（不含解答）</span>
+  <button class="btn" id="printBtn" type="button">列印 / 存成 PDF</button>
+  <span class="sp"></span>
+  <span>建議用 A4 直式列印 · 單檔可離線使用</span>
+</div>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="eyebrow" style="background:#12807f">五年級數學 · 學習講義｜學生版・練習用</div>
+    <h1>圖形的 S 與 C</h1>
+    <p class="lede">正方形 ・ 長方形 ・ 平行四邊形 ・ 三角形 ・ 梯形</p>
+    <div class="meta">
+      <span>適用：國小五年級</span>
+      <span>重點：公式 × 由來 × 易錯題</span>
+      <span>含例題、練習題（不含解答）</span>
+      <span>共 5 種圖形</span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="cell">
+      <div class="k">面積 ( <b style="color:var(--area);font-size:14px">S</b> )</div>
+      <div class="v"><span class="swatch a"></span>圖形「裡面」有多大</div>
+    </div>
+    <div class="cell">
+      <div class="k">周長 ( <b style="color:var(--peri);font-size:14px">C</b> )</div>
+      <div class="v"><span class="swatch p"></span>「一圈邊線」加起來多長</div>
+    </div>
+    <div class="note">
+      <div>👉 全講義的圖都遵守這個約定：<b style="color:var(--area)">藍綠塗色＝S</b>、<b style="color:var(--peri)">橘色邊線＝C</b>、<b style="color:var(--area)">綠色虛線＝高</b>。</div>
+      <div class="unit-tip"><b>S</b> 用<b>平方單位</b>（cm²、dm²、m²），<b>C</b> 用<b>長度單位</b>（cm、dm、m），千萬別寫反。</div>
+    </div>
+  </div>
+
+  <!-- 符號約定 -->
+  <div class="notation">
+    <div class="nt-head">✎ 本講義的符號約定 <span>先認得這幾個字母，公式就很好讀</span></div>
+    <div class="nt-grid">
+      <div class="nt"><b>S</b>＝面積　<b>C</b>＝周長　<b>a</b>＝底／邊長／長　<b>b</b>＝闊／斜邊／下底　<b>h</b>＝高</div>
+      <div class="nt">字母相乘<b>省略乘號</b>：<span class="fml">a × h → ah</span>、<span class="fml">a × b → ab</span></div>
+      <div class="nt"><b>數字寫在前面</b>：<span class="fml">a × 4 → 4a</span>　<span class="fml">( a + b ) × 2 → 2( a + b )</span></div>
+      <div class="nt">相同字母相乘<b>寫成平方</b>：<span class="fml">a × a → a²</span>（讀作「a 平方」）</div>
+    </div>
+    <div class="nt-foot">梯形有兩條底，特別記成<b>上底 a、下底 b</b>；其他圖形的「底」一律記 a。　<span class="nw">除以數字<b>可用除號 ÷，也可用分數表示</b>：<span class="fml">ah ÷ 2</span> ＝ <span class="frac"><span class="num">ah</span><span class="den">2</span></span>（梯形公式同理）</span></div>
+  </div>
+
+  <!-- 01 速查表 -->
+  <section>
+    <h2><span class="num">01</span> 公式速查表 <span class="hint">考前 30 秒看這張就夠</span></h2>
+    <table class="quick">
+      <thead>
+        <tr><th style="width:15%">圖形</th><th style="width:43%">S</th><th style="width:42%">C</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>正方形<span class="var">邊長 a</span></td>
+          <td class="fa"><span class="fml">S = a²</span><span class="var">a × a ＝ a 平方</span></td>
+          <td class="fp"><span class="fml">C = 4a</span><span class="var">4 條邊相加</span></td>
+        </tr>
+        <tr>
+          <td>長方形<span class="var">長 a、闊 b</span></td>
+          <td class="fa"><span class="fml">S = ab</span><span class="var">長 × 闊</span></td>
+          <td class="fp"><span class="fml">C = 2( a + b )</span><span class="var">（長＋闊）× 2</span></td>
+        </tr>
+        <tr>
+          <td>平行四邊形<span class="var">底 a、高 h、斜邊 b</span></td>
+          <td class="fa"><span class="fml">S = ah</span><span class="var">底 × 高（不是斜邊！）</span></td>
+          <td class="fp"><span class="fml">C = 2( a + b )</span><span class="var">（底＋斜邊）× 2</span></td>
+        </tr>
+        <tr>
+          <td>三角形<span class="var">底 a、高 h、另兩邊 b c</span></td>
+          <td class="fa"><span class="fml">S = ah ÷ 2</span><span class="var">底 × 高 ÷ 2</span></td>
+          <td class="fp"><span class="fml">C = a + b + c</span><span class="var">三條邊全部相加</span></td>
+        </tr>
+        <tr>
+          <td>梯形<span class="var">上底 a、下底 b、高 h、兩腰 c d</span></td>
+          <td class="fa"><span class="fml">S = ( a + b )h ÷ 2</span><span class="var">（上底＋下底）× 高 ÷ 2</span></td>
+          <td class="fp"><span class="fml">C = a + b + c + d</span><span class="var">上底＋下底＋兩腰</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 02 圖解卡 -->
+  <section>
+    <h2><span class="num">02</span> 五張圖，看懂 a 和 h <span class="hint">綠色虛線才是 h，一定要和 a 垂直</span></h2>
+    <div class="cards">
+
+      <div class="card">
+        <div class="top">
+          <div class="diag-wrap">
+            <svg class="diag" viewBox="0 0 140 92" role="img" aria-label="正方形示意圖，邊長 a">
+              <rect class="shape" x="40" y="14" width="60" height="60"/>
+              <text x="70" y="11" text-anchor="middle">a</text>
+              <text transform="translate(30,44) rotate(-90)" text-anchor="middle">a</text>
+            </svg>
+          </div>
+          <div class="formulas">
+            <div class="nm">正方形 <span class="en">SQUARE</span></div>
+            <div class="line-f"><span class="tag a">S</span><span class="fml">a²</span></div>
+            <div class="line-f"><span class="tag p">C</span><span class="fml">4a</span></div>
+          </div>
+        </div>
+        <div class="tip">四邊等長、四個直角。<b>C 是 4 條邊相加（4a），不是 4 個 a 相乘</b>；S 才是 a × a ＝ a²。</div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="diag-wrap">
+            <svg class="diag" viewBox="0 0 140 92" role="img" aria-label="長方形示意圖，長 a 闊 b">
+              <rect class="shape" x="20" y="18" width="100" height="54"/>
+              <text x="70" y="14" text-anchor="middle">長 a</text>
+              <text transform="translate(10,45) rotate(-90)" text-anchor="middle">闊 b</text>
+            </svg>
+          </div>
+          <div class="formulas">
+            <div class="nm">長方形 <span class="en">RECTANGLE</span></div>
+            <div class="line-f"><span class="tag a">S</span><span class="fml">ab</span></div>
+            <div class="line-f"><span class="tag p">C</span><span class="fml">2( a + b )</span></div>
+          </div>
+        </div>
+        <div class="tip">長、闊對調，S 與 C 都不變。正方形就是「長＝闊」的長方形（a＝b 時 S＝ab＝a²）。</div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="diag-wrap">
+            <svg class="diag" viewBox="0 0 140 92" role="img" aria-label="平行四邊形示意圖，底 a 高 h">
+              <polygon class="shape" points="48,16 128,16 108,74 28,74"/>
+              <line class="hi" x1="48" y1="16" x2="48" y2="74"/>
+              <path class="ra" d="M48 66 L56 66 L56 74"/>
+              <text class="hl" x="52" y="47">高 h</text>
+              <text x="78" y="88" text-anchor="middle">底 a</text>
+            </svg>
+          </div>
+          <div class="formulas">
+            <div class="nm">平行四邊形 <span class="en">PARALLELOGRAM</span></div>
+            <div class="line-f"><span class="tag a">S</span><span class="fml">ah</span></div>
+            <div class="line-f"><span class="tag p">C</span><span class="fml">2( a + b )</span></div>
+          </div>
+        </div>
+        <div class="tip"><b>高是兩條底之間的垂直距離，不是斜斜的那一邊。</b>題目常故意同時給斜邊 b：它只用在 C。</div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="diag-wrap">
+            <svg class="diag" viewBox="0 0 140 92" role="img" aria-label="三角形示意圖，底 a 高 h">
+              <polygon class="shape" points="72,10 22,74 122,74"/>
+              <line class="hi" x1="72" y1="10" x2="72" y2="74"/>
+              <path class="ra" d="M72 66 L80 66 L80 74"/>
+              <text class="hl" x="76" y="45">高 h</text>
+              <text x="72" y="88" text-anchor="middle">底 a</text>
+            </svg>
+          </div>
+          <div class="formulas">
+            <div class="nm">三角形 <span class="en">TRIANGLE</span></div>
+            <div class="line-f"><span class="tag a">S</span><span class="fml">ah ÷ 2</span></div>
+            <div class="line-f"><span class="tag p">C</span><span class="fml">a + b + c</span></div>
+          </div>
+        </div>
+        <div class="tip">別漏了 <b>÷ 2</b>（S＝ah ÷ 2）。直角三角形裡，兩條直角邊就互為「底和高」；鈍角三角形的高可能落在圖形外面。</div>
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div class="diag-wrap">
+            <svg class="diag" viewBox="0 0 140 92" role="img" aria-label="梯形示意圖，上底 a 下底 b 高 h">
+              <polygon class="shape" points="52,14 92,14 122,74 22,74"/>
+              <line class="hi" x1="52" y1="14" x2="52" y2="74"/>
+              <path class="ra" d="M52 66 L60 66 L60 74"/>
+              <text class="hl" x="56" y="46">高 h</text>
+              <text x="72" y="10" text-anchor="middle">上底 a</text>
+              <text x="72" y="88" text-anchor="middle">下底 b</text>
+            </svg>
+          </div>
+          <div class="formulas">
+            <div class="nm">梯形 <span class="en">TRAPEZOID</span></div>
+            <div class="line-f"><span class="tag a">S</span><span class="fml">( a + b )h ÷ 2</span></div>
+            <div class="line-f"><span class="tag p">C</span><span class="fml">a + b + c + d</span></div>
+          </div>
+        </div>
+        <div class="tip"><b>先把上底＋下底加起來</b>，再乘高、再 ÷ 2。只有一組平行邊；等腰梯形的兩腰等長，C 可寫成 a + b + 2c。</div>
+      </div>
+
+      <div class="card" style="background:var(--peri-soft);">
+        <div class="top" style="border-bottom:none;">
+          <div style="flex:1;">
+            <div class="nm" style="color:var(--peri);">C 沒有萬用公式 🧡</div>
+            <div style="font-size:13.5px;color:var(--ink-2);margin-top:6px;">
+              不管什麼圖形，C 永遠只有一招：<b>把外圈每一條邊統統加起來</b>。<br />
+              S 看「高」，C 看「邊」——<b style="color:var(--peri)">h 通常不能拿來算 C</b>。
+            </div>
+          </div>
+        </div>
+        <div class="tip">判斷訣竅：題目給你「垂直距離」→ 算 S；給你「每條邊的長度」→ 算 C。兩者給的數字常常不一樣。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 03 公式由來 -->
+  <section>
+    <h2><span class="num">03</span> 公式是怎麼來的？ <span class="hint">看懂「剪」和「拼」，就不用死背</span></h2>
+    <div class="why">
+
+      <div class="card">
+        <h3><span class="badge">割補</span>平行四邊形 → 長方形</h3>
+        <div class="pics">
+          <svg class="bigdiag" viewBox="0 0 200 110" role="img" aria-label="沿高剪下三角形">
+            <polygon class="t1" points="70,14 170,14 140,90 40,90"/>
+            <polygon class="t2" points="70,14 40,90 70,90"/>
+            <line class="cut" x1="70" y1="14" x2="70" y2="90"/>
+            <text class="c" x="100" y="105">沿「高」剪下一塊</text>
+          </svg>
+          <span class="arrow">→</span>
+          <svg class="bigdiag" viewBox="0 0 200 110" role="img" aria-label="平移拼成長方形">
+            <rect class="t1" x="70" y="14" width="100" height="76"/>
+            <polygon class="t2" points="170,14 140,90 170,90"/>
+            <text class="c" x="120" y="105">拼成 ah</text>
+          </svg>
+        </div>
+        <div class="desc">剪下左邊的直角三角形，平移到右邊，正好補成一個長方形。所以 <strong class="fml">S = ah</strong>。</div>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge">倍拼</span>兩個三角形 → 平行四邊形</h3>
+        <div class="pics">
+          <svg class="bigdiag" viewBox="0 0 200 110" role="img" aria-label="兩個全等三角形拼成平行四邊形">
+            <polygon class="out" points="30,90 130,90 180,14 80,14"/>
+            <polygon class="t1" points="30,90 130,90 80,14"/>
+            <polygon class="t2" points="80,14 180,14 130,90"/>
+            <line class="cut" x1="80" y1="14" x2="80" y2="90"/>
+            <text x="62" y="104" text-anchor="middle">底 a</text>
+            <text x="84" y="52">高 h</text>
+          </svg>
+        </div>
+        <div class="desc">把一個一模一樣的三角形轉 180° 拼上，得到底 a、高 h 的平行四邊形（S＝ah）。一個三角形只佔一半 → <strong class="fml">S＝ah ÷ 2</strong>。</div>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge">倍拼</span>兩個梯形 → 平行四邊形</h3>
+        <div class="pics">
+          <svg class="bigdiag" viewBox="0 0 200 110" role="img" aria-label="兩個全等梯形拼成平行四邊形">
+            <polygon class="out" points="0,14 140,14 160,90 20,90"/>
+            <polygon class="t1" points="0,14 40,14 120,90 20,90"/>
+            <polygon class="t2" points="40,14 140,14 160,90 120,90"/>
+            <line class="cut" x1="40" y1="14" x2="120" y2="90"/>
+            <text x="20" y="10" text-anchor="middle">a</text>
+            <text x="90" y="10" text-anchor="middle">b</text>
+            <text class="c" x="90" y="105">拼起來的底 = a + b</text>
+          </svg>
+        </div>
+        <div class="desc">上下顛倒拼合後，變成底 <strong class="fml">( a + b )</strong>、高 h 的平行四邊形，一個梯形只佔一半：<br /><span class="fml fml-block">S＝( a + b )h ÷ 2</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 萬用公式 -->
+  <section>
+    <h2><span class="num">04</span> 其實只要背一條公式 <span class="hint">梯形公式是萬用鑰匙</span></h2>
+    <div class="master">
+      <div class="big">S = ( a + b )h ÷ 2</div>
+      <div class="sub">把「上底 a」換成不同的值，五個圖形的 S 公式全都跑出來了</div>
+      <div class="chain">
+        <div class="c">
+          <div class="cond">上底 ＝ 下底 ＝ a</div>
+          <div class="res">平行四邊形</div>
+          <div class="eq">( a + a )h ÷ 2 ＝ ah</div>
+        </div>
+        <div class="c">
+          <div class="cond">上底 ＝ 0（縮成一個點）</div>
+          <div class="res">三角形</div>
+          <div class="eq">( 0 + a )h ÷ 2 ＝ ah ÷ 2</div>
+        </div>
+        <div class="c">
+          <div class="cond">上底 ＝ 下底 ＝ a，高 ＝ b</div>
+          <div class="res">長方形 / 正方形</div>
+          <div class="eq">2ab ÷ 2 ＝ ab；a ＝ b 時為 a²</div>
+        </div>
+      </div>
+      <div class="foot">⚠️ 但<b>C 沒有這種捷徑</b>：不管哪一類圖形，都要把外圈的邊一條一條加起來。</div>
+    </div>
+  </section>
+
+  <!-- 05 易錯 -->
+  <section>
+    <h2><span class="num">05</span> 最容易錯的四件事 <span class="hint">先避開這四個陷阱，再來算單位</span></h2>
+    <div class="traps">
+        <div class="trap"><span class="x">✗</span><span class="tx"><del>S ＝ ab（底 × 斜邊）</del><br /><span class="o">✓</span> <b>高一定要垂直於底</b>；斜邊 b 只能拿去算 C。題目同時給 4 cm 和 6 cm 時，先問「哪一個是垂直的？」</span></div>
+        <div class="trap"><span class="x">✗</span><span class="tx"><del>三角形、梯形算完就寫答案</del><br /><span class="o">✓</span> <b>記得 ÷ 2</b>，因為公式是「兩個拼成一個」來的。反過來求高時<b>先 × 2</b>（只有三角形、梯形有 ÷2；平行四邊形 S＝ah 直接除，<b>不用 ×2</b>）。</span></div>
+        <div class="trap"><span class="x">✗</span><span class="tx"><del>S 寫 cm、C 寫 cm²</del><br /><span class="o">✓</span> <b>S 用平方單位</b>（cm²、dm²、m²），<b>C 用長度單位</b>（cm、dm、m）。數字相同也可能單位不同，例如練習第 5 題。</span></div>
+        <div class="trap"><span class="x">✗</span><span class="tx"><del>S 一樣，C 就一樣</del><br /><span class="o">✓</span> <b>不一定</b>。長 6×2 與 4×3 的長方形 S 都是 12 cm²，C 卻是 16 cm 和 14 cm。</span></div>
+    </div>
+  </section>
+
+<!-- 06 單位換算 -->
+  <section>
+    <h2><span class="num">06</span> 單位換算 <span class="hint">S 用平方單位、C 用長度單位；含數字範例與小數換算</span></h2>
+    <div class="units">
+      <h3>📏 兩條換算鏈：長度每級 ×10、面積每級 ×100</h3>
+      <div class="ul-grid">
+        <div class="ul-col">
+          <div class="ul-t c">C 用・長度單位（只有一條線）</div>
+          <div class="ul-chain">1 m ＝ 10 dm ＝ 100 cm</div>
+          <div class="ul-step">每往下一級 <b>× 10</b>　m → dm → cm</div>
+          <div class="ul-eg"><span class="fml">2 m ＝ 20 dm ＝ 200 cm</span><br /><span class="fml">2.5 m ＝ 25 dm ＝ 250 cm</span><br /><span class="fml">45 cm ＝ 4.5 dm</span></div>
+          <div class="ul-desc"><b>dm</b> 讀作「<b>分米</b>」，1 dm ＝ 10 cm，約一個手掌闊。跨兩級 m → cm 直接 <span class="nw">×100、÷100</span>。</div>
+        </div>
+        <div class="ul-col">
+          <div class="ul-t a">S 用・平方單位（一整面）</div>
+          <div class="ul-chain">1 m² ＝ 100 dm² ＝ 10 000 cm²</div>
+          <div class="ul-step">每往下一級 <b>× 100</b>　m² → dm² → cm²</div>
+          <div class="ul-eg"><span class="fml">2 m² ＝ 200 dm² ＝ 20 000 cm²</span><br /><span class="fml">2.4 m² ＝ 240 dm² ＝ 24 000 cm²</span><br /><span class="fml">450 cm² ＝ 4.5 dm²</span></div>
+          <div class="ul-desc"><b>dm²</b> 讀作「<b>平方分米</b>」，是邊長 1 dm 的正方形。跨兩級 m² → cm² 直接 <span class="nw">×10 000</span>。</div>
+        </div>
+        <div class="ul-col">
+          <div class="ul-t a">為什麼面積是 × 100？</div>
+          <div class="ul-pic">
+            <svg viewBox="0 0 128 128" width="88" height="88" role="img" aria-label="1 平方分米的正方形切成 10 乘 10 共 100 個 1 平方公分小格">
+              <defs><pattern id="dmGrid" width="10" height="10" patternUnits="userSpaceOnUse" x="14" y="14">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#a9d6cf" stroke-width="0.7" />
+              </pattern></defs>
+              <rect x="14" y="14" width="100" height="100" fill="#e3f4f0" />
+              <rect x="14" y="14" width="100" height="100" fill="url(#dmGrid)" />
+              <rect x="14" y="14" width="100" height="100" fill="none" stroke="#12807f" stroke-width="2.5" />
+              <text x="64" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#12807f">1 dm</text>
+              <text x="64" y="126" text-anchor="middle" font-size="9" fill="#d9602b">10 cm</text>
+            </svg>
+            <div class="ul-desc" style="margin-top:0;">每邊 10 格<br /><span class="nw"><b>10 × 10 ＝ 100</b> 個</span><br />1 cm² 小格。<br />長、闊各換一次。</div>
+          </div>
+          <div class="ul-eq">1 dm² ＝ 100 cm²</div>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec-t">🔢 小數的單位換算：把小數點「搬家」</div>
+        <div class="dec-rule"><b>乘</b> 10／100／10 000 → 小數點往<b>右</b>移 1／2／4 位；<b>除</b>就往<b>左</b>移，位數不夠先補 0。<b>平方單位要移兩倍</b>：<span class="nw">長度 m→dm ×10（移 1 位）</span>，<span class="nw">面積 m²→dm² ×100（移 2 位）</span>；<span class="nw">m²→cm² 直接 ×10 000（移 4 位）</span>。</div>
+        <div class="dec-grid">
+          <div><span class="fml">0.05 m ＝ 5 cm</span>（×100，移 2 位）</div>
+          <div><span class="fml">2.5 m ＝ 25 dm</span>（×10，移 1 位）</div>
+          <div><span class="fml">0.6 m² ＝ 60 dm²</span>（×100，補 0）</div>
+          <div><span class="fml">6 000 cm² ＝ 0.6 m²</span>（÷10 000，移 4 位）</div>
+        </div>
+        <div class="dec-foot">別忘了單位也要跟著換：<span class="fml">0.75 dm² ＝ 75 cm²</span>、<span class="fml">4 500 cm² ＝ 0.45 m²</span>；只寫 0.6 卻沒寫單位，一樣算錯。</div>
+      </div>
+      <div class="ul-note">
+        <b>換算方向：</b><span class="nw">大單位 → 小單位用<b>乘法</b></span>（<span class="fml">2 m² ＝ 2 × 100 ＝ 200 dm² ＝ 20 000 cm²</span>、<span class="fml">2 dm ＝ 20 cm</span>）；<span class="nw">小單位 → 大單位用<b>除法</b></span>（<span class="fml">500 cm² ＝ 5 dm²</span>、<span class="fml">250 cm ＝ 25 dm</span>）。<br />
+        <b>代入公式前先統一單位：</b>長 2 dm、闊 5 cm 的長方形，先換成 <span class="fml">20 cm × 5 cm ＝ 100 cm²</span>（＝1 dm²），<b>不可以</b>直接寫 <span class="nw">2 × 5 ＝ 10</span>；長 2.5 dm、闊 4 cm 改成小數算也是 <span class="fml">2.5 × 0.4 ＝ 1 dm² ＝ 100 cm²</span>。<br />
+        <b>千萬別寫反：</b>1 m² ≠ 100 cm²（是 10 000）；1 dm² ≠ 10 cm²（是 100）。C 永遠用長度單位、S 永遠用平方單位，兩者不能互換。另外 <span class="fml">1 公頃 ＝ 10 000 m²</span>，常用在操場、農地。
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 例題 -->
+  <section>
+    <h2><span class="num">07</span> 例題示範 <span class="hint">先自己算，再對做法</span></h2>
+
+    <div class="ex">
+      <div class="q"><span class="no">例 1</span>平行四邊形：底 9 cm、高 4 cm、斜邊 6 cm，求 S 與 C。</div>
+      <div class="steps">
+        <div class="step a"><span class="lb">S（用高 h）</span><span class="fml">9 × 4 ＝ 36 cm²</span></div>
+        <div class="step p"><span class="lb">C（用斜邊 b）</span><span class="fml">( 9 + 6 ) × 2 ＝ 30 cm</span></div>
+      </div>
+      <div class="concl">👉 同一個圖形，S 和 C 用的是「不同的邊」：4 拿去算 S，6 拿去算 C。</div>
+    </div>
+
+    <div class="ex">
+      <div class="q"><span class="no">例 2</span>三角形：底 10 cm、高 6 cm，三邊分別是 10、7、8 cm，求 S 與 C。</div>
+      <div class="steps">
+        <div class="step a"><span class="lb">S</span><span class="fml">10 × 6 ÷ 2 ＝ 30 cm²</span></div>
+        <div class="step p"><span class="lb">C</span><span class="fml">10 + 7 + 8 ＝ 25 cm</span></div>
+      </div>
+      <div class="concl">👉 高 6 cm 是「內部／外部」的垂直距離，不屬於任何一條邊，不算進 C。</div>
+    </div>
+
+    <div class="ex">
+      <div class="q"><span class="no">例 3</span>梯形：上底 4 cm、下底 8 cm、高 5 cm、兩腰 5 cm 與 6 cm，求 S 與 C。</div>
+      <div class="steps">
+        <div class="step a"><span class="lb">S（先加 a + b）</span><span class="fml">( 4 + 8 ) × 5 ÷ 2 ＝ 30 cm²</span></div>
+        <div class="step p"><span class="lb">C（四邊相加）</span><span class="fml">4 + 8 + 5 + 6 ＝ 23 cm</span></div>
+      </div>
+      <div class="concl">👉 S ＝ 30 cm²、C ＝ 23 cm，數字和單位都不同，答案要分開寫清楚。</div>
+    </div>
+
+    <div class="ex">
+      <div class="q"><span class="no">例 4</span>反過來想：一個三角形的 S 是 24 cm²、底是 8 cm，高是多少？</div>
+      <div class="steps">
+        <div class="step a"><span class="lb">先把兩個三角形「拼回去」</span><span class="fml">24 × 2 ＝ 48（平行四邊形的 S）</span></div>
+        <div class="step a"><span class="lb">再除以底</span><span class="fml">48 ÷ 8 ＝ 6 cm</span></div>
+      </div>
+      <div class="concl">👉 逆推口訣：<b>看到 ÷ 2，倒回來就先 × 2</b>。若是平行四邊形（沒有 ÷2）就直接 24 ÷ 8 ＝ 3 cm。</div>
+    </div>
+  </section>
+
+  <!-- 08 練習 -->
+  <section class="sec-q">
+    <h2><span class="num">08</span> 練習題 <span class="hint">答案寫在紙上，做完再和同學對；第 9～12 題記得先換單位</span></h2>
+    <div class="qs">
+      <div class="q"><span class="n">1</span><div>正方形邊長 9 cm，求 S 與 C。</div></div>
+      <div class="q"><span class="n">2</span><div>長方形長 15 cm、闊 8 cm，求 S 與 C。</div></div>
+      <div class="q"><span class="n">3</span><div>平行四邊形底 12 cm、高 5 cm、斜邊 7 cm，求 S 與 C。</div></div>
+      <div class="q"><span class="n">4</span><div>三角形底 14 cm、高 6 cm，S＝？</div></div>
+      <div class="q"><span class="n">5</span><div>直角三角形兩條直角邊 6 cm、8 cm，斜邊 10 cm，求 S 與 C。<span class="hint">提示：兩條直角邊就互為底和高</span></div></div>
+      <div class="q"><span class="n">6</span><div>等腰梯形上底 3 cm、下底 9 cm、高 4 cm、兩腰各 5 cm，<span class="nw">求 S 與 C。</span></div></div>
+      <div class="q"><span class="n">7</span><div>正方形 S ＝ 36 cm²，邊長 a 是多少？C 呢？</div></div>
+      <div class="q"><span class="n">8</span><div>平行四邊形 S ＝ 48 cm²、底 a ＝ 8 cm，高 h 是多少？<span class="hint">提示：這是平行四邊形，公式沒有 ÷ 2</span></div></div>
+      <div class="q"><span class="n">9</span><div>1.5 m ＝ ？ dm ＝ ？ cm；36 cm ＝ ？ dm<span class="nw">（用小數表示）</span>。</div></div>
+      <div class="q"><span class="n">10</span><div>0.4 m² ＝ ？ dm² ＝ ？ cm²；750 cm² ＝ ？ dm²<span class="nw">（用小數表示）</span>。</div></div>
+      <div class="q"><span class="n">11</span><div>長方形長 1.2 dm、闊 5 cm，求 S（cm²）與 C（cm）。<span class="hint">先統一單位</span></div></div>
+      <div class="q"><span class="n">12</span><div>三角形底 0.3 m、高 20 cm，S＝？ dm²。<span class="hint">先統一單位再代入公式</span></div></div>
+    </div>
+  </section>
+
+  <!-- 09 解答 -->
+  <section class="answers">
+    <h2><span class="num">09</span> 解答 <span class="hint">列印時會自動附上；不想給學生看，取消勾選工具列的選項</span></h2>
+    <div class="ans-body">
+      <div class="r"><span class="n">1</span><span>S ＝ <em>81 cm²</em>（9×9）；C ＝ <em>36 cm</em>（9×4）</span></div>
+      <div class="r"><span class="n">2</span><span>S ＝ <em>120 cm²</em>；C ＝ <em>46 cm</em>（(15+8)×2）</span></div>
+      <div class="r"><span class="n">3</span><span>S ＝ <em>60 cm²</em>（12×5）；C ＝ <em>38 cm</em>（(12+7)×2）</span></div>
+      <div class="r"><span class="n">4</span><span>S ＝ <em>42 cm²</em>（14×6÷2）</span></div>
+      <div class="r"><span class="n">5</span><span>S ＝ <em>24 cm²</em>；C ＝ <em>24 cm</em>（數字一樣，<b>單位不同</b>！）</span></div>
+      <div class="r"><span class="n">6</span><span>S ＝ <em>24 cm²</em>（(3+9)×4÷2）；C ＝ <em>22 cm</em>（3+9+5+5）</span></div>
+      <div class="r"><span class="n">7</span><span>邊長 <em>6 cm</em>（6×6=36）；C ＝ <em>24 cm</em></span></div>
+      <div class="r"><span class="n">8</span><span>高 <em>6 cm</em>（48 ÷ 8；S＝ah，<b>不用 ×2</b>）</span></div>
+      <div class="r"><span class="n">9</span><span><em>15 dm</em>、<em>150 cm</em>；<em>3.6 dm</em>（36 ÷ 10）</span></div>
+      <div class="r"><span class="n">10</span><span><em>40 dm²</em>、<em>4 000 cm²</em>；<em>7.5 dm²</em>（750 ÷ 100）</span></div>
+      <div class="r"><span class="n">11</span><span>1.2 dm ＝ 12 cm → S ＝ <em>60 cm²</em>（12×5）、C ＝ <em>34 cm</em><span class="nw">（(12+5)×2）</span></span></div>
+      <div class="r"><span class="n">12</span><span>0.3 m ＝ 3 dm、20 cm ＝ 2 dm → S ＝ <em>3 dm²</em>（3×2÷2）<span class="nw">＝ <em>300 cm²</em></span></span></div>
+      <div class="ans-note" style="grid-column:1/-1;">第 3、5 題是辨別題（斜邊不能算 S、同數不同單位）；第 8 題考逆推（平行四邊形不用 ×2，三角形才要）。<b>第 9～12 題都要先換單位</b>：9、10 是小數換算，11、12 必須先統一單位再代入公式，答案的單位也要跟著換。</div>
+    </div>
+  </section>
+
+  <div class="chant">
+    <div class="lb">記憶口訣</div>
+    <div class="tx">S 看裡面，C 繞一圈；<span>平四底乘高</span>，<span>三角別忘半</span>；<br />梯形上下加，乘高再除二；<span>高要畫垂直</span>，<span>單位別寫反</span>。</div>
+  </div>
+
+  <footer>五年級數學・圖形的 S 與 C｜學生版・練習用（不含解答）｜正方形・長方形・平行四邊形・三角形・梯形</footer>
+</div>
+
+<script>
+  (function(){
+    var printBtn = document.getElementById('printBtn');
+    printBtn.addEventListener('click', function(){ window.print(); });
+  })();
+</script>
+</body>
+</html>
